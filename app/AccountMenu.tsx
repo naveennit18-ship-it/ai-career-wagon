@@ -109,7 +109,7 @@ export default function AccountMenu() {
           {mode!=='reset'&&<label>Email<input type="email" name="email" autoComplete="email" required/></label>}
           {mode!=='forgot'&&<label>Password<input type="password" name="password" autoComplete={mode==='login'?'current-password':'new-password'} minLength={mode==='login'?1:8} required placeholder={mode==='login'?'':'At least 8 characters'}/></label>}
           {mode==='login'&&<button type="button" disabled={busy} onClick={()=>open('forgot')}>Forgot password?</button>}
-          {mode==='register'&&<small>Registration is in testing. Confirmation emails are limited to project team members.</small>}
+          {mode==='register'&&<small>We'll send a confirmation link to your email. Check your spam folder if it doesn't arrive.</small>}
           <button type="submit" className="primary" disabled={busy}>{busy?'Please wait…':action[mode]}</button>
         </form>
         {mode!=='reset'&&<button disabled={busy} onClick={()=>open(mode==='login'?'register':'login')}>{mode==='login'?'Create an account':'Back to login'}</button>}
