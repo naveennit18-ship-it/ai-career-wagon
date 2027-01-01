@@ -34,6 +34,7 @@ export default function AccountMenu() {
     const {data:{subscription}} = client.auth.onAuthStateChange((event,current)=>{
       setSession(current)
       setAccount(null)
+      if(event==='SIGNED_IN' || event==='SIGNED_OUT') setMessage('')
       if(event==='PASSWORD_RECOVERY') open('reset')
       if(event==='SIGNED_OUT') setMode('login')
     })
@@ -94,15 +95,15 @@ export default function AccountMenu() {
   const heading={login:'Welcome back', register:'Create your account',forgot:'Reset your password',reset:'Choose a new password'}
   const action={login:'Log in',register:'Create account',forgot:'Send reset link',reset:'Save password'}
   return <div className="actions">
-    <button onClick={()=>open('login')}>{session?(account?.admin?'Admin':'My account'):'Log in'}</button>
+    <button onClick={()=>open('login')}>{session?(!account&&!loadError?'Loading…':account?.admin?'Admin':'My account'):'Log in'}</button>
     {!session&&<button className="primary" onClick={()=>open('register')}>Get started <span className="arrow">→</span></button>}
     <dialog className="auth" ref={dialog} aria-labelledby="account-heading" onClose={()=>{dialog.current?.querySelector('form')?.reset();setMessage('')}}>
       <button className="close" aria-label="Close" onClick={()=>dialog.current?.close()}>×</button>
       <b>AI Career Wagon</b>
       {session&&mode!=='reset'?<>
-        <h2 id="account-heading">{account?.admin?'Admin overview':'My account'}</h2>
+        <h2 id="account-heading">{!account&&!loadError?'Loading account…':account?.admin?'Admin overview':'My account'}</h2>
         <p>{session.user.email}</p>
-        {loadError?<button onClick={()=>retry(attempt+1)}>Account unavailable. Retry</button>:!account?<p>Loading account…</p>:
+        {loadError?<button onClick={()=>retry(attempt+1)}>Account unavailable. Retry</button>:!account?null:
         account.admin?<><h3>Latest registrations</h3><ul>{account.members?.map(member=><li key={member.email}>{member.email} · {member.verified?'Verified':'Pending'}</li>)}</ul></>:
         <p>{account.courses? 'Active enrollments: '+account.courses:'No active courses yet. You can browse the sample courses below.'}</p>}
         <button className="primary" disabled={busy} onClick={logout}>Log out</button>
