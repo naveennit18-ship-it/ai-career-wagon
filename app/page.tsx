@@ -1,16 +1,17 @@
 "use client"
 import {useState,useRef,type CSSProperties} from 'react'
 import {courses} from './courses'
+import AccountMenu from './AccountMenu'
 type Course = (typeof courses)[number]
 export default function Home(){
 const [all,setAll]=useState(false)
 const [course,setCourse]=useState<Course|null>(null)
 const modal=useRef<HTMLDialogElement>(null)
-function open(c:Course|null){setCourse(c);modal.current?.showModal()}
+function open(c:Course){setCourse(c);modal.current?.showModal()}
 return <> 
 <header className="wrap"><a className="logo" href="#"><svg viewBox="0 0 44 42" aria-hidden="true"><path d="M1 37 18 5Q22-2 26 5L43 37H32L22 17 12 37Z" fill="#6738ef"/><path d="M22 23 24 29 30 31 24 33 22 39 20 33 14 31 20 29Z" fill="#9565ff"/></svg>AI Career Wagon</a>
 <nav><a href="#">Home</a><a href="#courses">Courses</a><a href="#how">How it works</a><a href="#faq">FAQs</a></nav>
-<div className="actions"><button onClick={()=>open(null)}>Log in</button><a className="primary" href="#courses">Get started <span className="arrow">→</span></a></div></header>
+<AccountMenu/></header>
 <main>
 <section className="hero"><div className="wrap"><div className="copy">
 <div className="tag">✦ &nbsp; Project-based AI courses</div>
@@ -35,5 +36,5 @@ return <>
 </main><footer><div className="wrap row">AI Career Wagon · Homepage preview<a href="#">Back to top ↑</a></div></footer>
 
 <dialog ref={modal} aria-label="Homepage preview"><form method="dialog"><button aria-label="Close">×</button></form><b>Homepage preview</b>
-{course?<><h2>{course.title}</h2><p>{course.level} · {course.hours} hours · ₹{course.price}</p><b>Your project</b><p>{course.project}</p><b>Course outline</b><ol>{course.topics.map(t=><li key={t}>{t}</li>)}</ol><small>Sample course and price · Enrollment closed</small></>:<><h2>Student login</h2><p>Sign-in will be available when the student dashboard is connected. You can browse the sample courses now.</p></>}
+{course&&<><h2>{course.title}</h2><p>{course.level} · {course.hours} hours · ₹{course.price}</p><b>Your project</b><p>{course.project}</p><b>Course outline</b><ol>{course.topics.map(t=><li key={t}>{t}</li>)}</ol><small>Sample course and price · Enrollment closed</small></>}
 </dialog></>}

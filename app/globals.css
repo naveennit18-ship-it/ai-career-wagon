@@ -34,3 +34,14 @@ dialog{border:0;width:min(90%,440px);padding:30px;border-radius:20px;color:inher
 
 .cover strong{white-space:pre-line}.course{width:100%}.art{height:auto}
 .block{display:block}.info .title{font-size:21px;letter-spacing:-.025em;margin:12px 0 21px;font-weight:700}
+.auth{font-size:15px;overflow-wrap:anywhere}
+.auth button{float:none;font-size:15px;color:var(--accent);min-height:40px}
+.auth .close{float:right;font-size:25px;width:40px}
+.auth form,.auth label{display:grid;gap:10px}
+.auth form{gap:16px;margin:22px 0 10px}
+.auth input{padding:12px;border:1px solid #c4c0de;border-radius:9px;font-size:16px;width:100%;min-width:0}
+.auth .primary{display:flex;color:white;width:100%}
+.auth button:disabled{opacity:.6;cursor:wait}
+.auth small{color:#565976;line-height:1.5}
+.auth p:empty{display:none}
+.auth ul{padding-left:18px;max-height:36vh;overflow:auto}
