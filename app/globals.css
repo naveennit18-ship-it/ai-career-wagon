@@ -1,0 +1,36 @@
+@import "tailwindcss/utilities.css";
+
+*{box-sizing:border-box}body{margin:0;color:#141632;font:16px 'Segoe UI',sans-serif;--accent:#6235ed}
+a,button{color:inherit;text-decoration:none;font:inherit;font-weight:600;cursor:pointer;border:0;background:none;padding:0}
+a:hover,button:hover{color:var(--accent)}.wrap{width:min(87%,1170px);margin:auto}
+header,.row,nav,.logo,.actions,.primary,.feature{display:flex;align-items:center;gap:24px}
+header,.row{justify-content:space-between}header{height:82px;font-size:15px}
+.logo{font-size:22px;font-weight:750;letter-spacing:-1px;gap:8px}.logo svg{width:40px}
+nav{gap:36px}nav a:first-child,b,.link{color:var(--accent)}
+.primary{background:linear-gradient(105deg,#7142ff,#5626db);padding:0 23px;border-radius:11px;height:46px;color:white;gap:13px;justify-content:center;box-shadow:0 5px 12px #5127c51a}
+.primary:hover{color:white;filter:brightness(1.1)}
+.hero{background:radial-gradient(ellipse 47% 85% at 76% 51%,#c6c1ff 0%,#e5e4ff 48%,transparent 90%),linear-gradient(115deg,#fafaff,#f4f2ff 55%,#eeeaff);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:52% 48%;align-items:center}
+.copy{padding:65px 0}.tag{display:inline-flex;gap:8px;align-items:center;background:#ebe7ff;color:#562acf;font-weight:650;font-size:14px;padding:7px 13px;border-radius:24px}
+h1,h2,h3{margin:0;letter-spacing:-.045em;line-height:1.08}
+h1{font-size:clamp(42px,5.45vw,76px);margin:20px 0;font-weight:750}
+h1 span{color:var(--accent);background:linear-gradient(110deg,#5234ef,#973eeb);background-clip:text;-webkit-text-fill-color:transparent}
+p{line-height:1.6;color:#565976}.copy p{max-width:490px;font-size:19px;margin:0 0 30px}
+.actions{gap:14px}.actions a{height:54px;padding:0 25px}.secondary{display:flex;align-items:center;gap:10px;border:1px solid #d5d4e6;background:#ffffffbc;border-radius:11px}
+.arrow{font:24px Arial}.art{width:112%;margin-left:-4%;display:block}
+#courses{padding:55px 0}h2{font-size:clamp(30px,3vw,42px)}.link{display:flex;align-items:center;gap:9px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:29px}
+.course{border:1px solid #e7e6f0;border-radius:19px;overflow:hidden;text-align:left;box-shadow:0 6px 24px #18235808;transition:.2s}
+.course:hover{transform:translateY(-4px);box-shadow:0 12px 26px #29206917}
+.cover{display:flex;align-items:center;justify-content:space-between;padding:7%;aspect-ratio:2.15;color:white;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 95%,var(--glow),transparent 65%),var(--base)}
+.cover strong{font-size:clamp(22px,2.25vw,34px);line-height:1.04;letter-spacing:-.04em;z-index:1}.cover svg{width:46%;position:absolute;right:0;transform:rotate(-10deg)}
+.info{padding:21px}.info small{color:#63657c;font-weight:500}.info h3{font-size:21px;letter-spacing:-.025em;margin:12px 0 21px}
+#how{background:#f6f5ff;padding:52px 0}.feature{gap:10px;font-size:20px}.feature b{font-size:24px}
+#faq{padding:60px 0}details{padding:20px 0;border-bottom:1px solid #dddfea}summary{font-weight:600;cursor:pointer}footer{padding:24px 0;background:#141632;color:white;font-size:14px}
+dialog{border:0;width:min(90%,440px);padding:30px;border-radius:20px;color:inherit}dialog::backdrop{background:#100d2d88}dialog h2{font-size:30px;margin:14px 0}dialog button{float:right;font-size:25px}li{margin:12px 0}
+@media(max-width:950px){nav{gap:16px}.wrap{width:92%}.actions a{padding:0 14px;font-size:14px}.copy p{font-size:17px}.grid{gap:14px}.logo{font-size:19px}header{gap:12px}header .actions{gap:8px}}
+@media(max-width:800px){nav{display:none}.grid{grid-template-columns:repeat(2,1fr)}.hero .wrap{display:block}.copy{text-align:center;padding:45px 0 0}.copy p{margin:0 auto 25px;max-width:410px}.actions{justify-content:center}.art{width:min(100%,440px);margin:auto}h1{font-size:clamp(36px,10vw,60px)}}
+@media(max-width:580px){header{height:68px}header .primary{display:none}.grid{grid-template-columns:1fr}.cover strong{font-size:8vw}.actions{gap:8px}.actions a{padding:0 11px;gap:6px;height:48px;font-size:13px}.link{font-size:13px;gap:4px}h2{font-size:26px}#courses{padding:34px 0}.wrap{width:90%}.copy p{font-size:16px}.logo svg{width:33px}footer .row{flex-wrap:wrap}}
+
+.cover strong{white-space:pre-line}.course{width:100%}.art{height:auto}
+.block{display:block}.info .title{font-size:21px;letter-spacing:-.025em;margin:12px 0 21px;font-weight:700}
