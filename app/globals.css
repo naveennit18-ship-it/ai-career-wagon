@@ -45,3 +45,4 @@ dialog{border:0;width:min(90%,440px);padding:30px;border-radius:20px;color:inher
 .auth small{color:#565976;line-height:1.5}
 .auth p:empty{display:none}
 .auth ul{padding-left:18px;max-height:36vh;overflow:auto}
+.checkout .primary{float:none;font-size:15px;margin-top:16px}.checkout p{font-size:14px}

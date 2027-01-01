@@ -1,5 +1,6 @@
 export const courses = [
   {
+    "id": "gen-ai",
     "label": "Generative\nAI",
     "title": "Generative AI Foundations",
     "level": "Beginner",
@@ -15,6 +16,7 @@ export const courses = [
     ]
   },
   {
+    "id": "agents",
     "label": "AI\nAgents",
     "title": "Build AI Agents with Python",
     "level": "Intermediate",
@@ -30,6 +32,7 @@ export const courses = [
     ]
   },
   {
+    "id": "automation",
     "label": "AI\nAutomation",
     "title": "No-Code Automation with n8n",
     "level": "Beginner",
@@ -45,6 +48,7 @@ export const courses = [
     ]
   },
   {
+    "id": "python",
     "label": "Python\nfor AI",
     "title": "Python for AI Beginners",
     "level": "Beginner",
@@ -60,6 +64,7 @@ export const courses = [
     ]
   },
   {
+    "id": "rag",
     "label": "RAG\nApps",
     "title": "Chat with Your Documents",
     "level": "Advanced",
@@ -75,6 +80,7 @@ export const courses = [
     ]
   },
   {
+    "id": "ml",
     "label": "Data\nScience",
     "title": "Machine Learning Essentials",
     "level": "Intermediate",
