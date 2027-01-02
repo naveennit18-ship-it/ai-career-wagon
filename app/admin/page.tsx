@@ -5,6 +5,7 @@ import {client} from '../supabase'
 import {request} from './request'
 import Media from './Media'
 import Inbox from './Inbox'
+import Reading from '../learn/Reading'
 import {AssessmentEditor,question,Reviews} from './Assessments'
 import './studio.css'
 
@@ -12,7 +13,8 @@ function blank():Entry{
  return {id:'',listed:false,revision:0,published:null,draft:{title:'',label:'',project:'',level:'Beginner',
    hours:1,price:'0',base:'#231060',glow:'#7852ff',lessons:[]}}
 }
-const state=(item:Entry)=>!item.published?'Draft':!item.listed?'Unlisted':'Published'
+const changedDraft=(item:Entry)=>!!item.published&&JSON.stringify(item.draft)!==JSON.stringify(item.published)
+const state=(item:Entry)=>!item.published?'Draft':!item.listed?'Unlisted':changedDraft(item)?'Draft changes':'Published'
 export default function Studio(){
  const [items,setItems]=useState<Entry[]|null>(null)
  const [current,setCurrent]=useState<Entry|null>(null)
@@ -40,8 +42,9 @@ export default function Studio(){
       <section className="sheet"><input className="search" placeholder="Search courses" aria-label="Search courses" value={search} onChange={e=>setSearch(e.target.value)}/>
        {matches?.map(row=><button key={row.id} className="course-line" onClick={()=>setCurrent(row)}>
         <span className="tile" style={{background:'linear-gradient(130deg,'+row.draft.base+','+row.draft.glow+')'}}>{row.draft.label.slice(0,2).toUpperCase()}</span>
-        <span><strong>{row.draft.title}</strong><small>{row.draft.lessons.length} lessons · {row.draft.level} · ₹{row.draft.price}</small></span>
-        <span className={'badge '+state(row)}>{state(row)}</span><span>Edit →</span>
+        <span><strong>{row.draft.title}</strong><small>{changedDraft(row)?'Draft · ':''}{row.draft.lessons.length} lessons · {row.draft.level} · ₹{row.draft.price}</small>
+        {changedDraft(row)&&row.listed&&<small>Public version · {row.published?.lessons.length} lessons</small>}</span>
+        <span className={'badge '+(changedDraft(row)?'Draft':state(row))}>{state(row)}</span><span>Edit →</span>
        </button>)}
        {!matches?.length&&<p>No courses found.</p>}
       </section>
@@ -162,6 +165,7 @@ function Editor({initial,close,saved}:{initial:Entry,close:()=>void,saved:(item:
       <label>Heading<input value={l.heading} maxLength={220} onChange={e=>edit({heading:e.target.value})}/></label>
       <label>Lesson text<textarea rows={9} value={l.body} onChange={e=>edit({body:e.target.value})}/></label>
       <label>Practice exercise<textarea rows={3} value={l.practice} onChange={e=>edit({practice:e.target.value})}/></label>
+      <details key={l.key}><summary>Preview reading</summary><Reading body={l.body}/></details>
      </>}
     </fieldset>
     {l.kind==='video'&&<fieldset className="lesson-fields" disabled={busy}><Media key={l.key} title={l.title} value={l.video} change={video=>edit({video})} lock={setUploading}/></fieldset>}
