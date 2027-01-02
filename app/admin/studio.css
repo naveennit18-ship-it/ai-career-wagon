@@ -1,0 +1,44 @@
+.studio{min-height:100vh;background:linear-gradient(#efeaff,#f7f8fc 430px);padding-bottom:80px}
+.studio header{border-bottom:1px solid #ddd8ed}
+.studio main{padding-top:26px}
+.studio .heading,.studio .tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.studio .heading{justify-content:space-between}
+.studio b{font-size:12px;letter-spacing:.14em}
+.studio h1{font-size:clamp(36px,5vw,50px);margin:6px 0;letter-spacing:-.04em;line-height:1.1}
+.studio h2,.studio legend{font-size:21px;font-weight:700;letter-spacing:-.02em;margin:0}
+.studio .counts,.studio small,.studio p{color:#63627a}
+.studio small{display:block;font-size:13px;font-weight:400;margin-top:5px}
+.studio .counts{margin:8px 0 24px}
+.studio .sheet{margin:0;min-width:0;padding:26px;background:white;border-radius:20px;box-shadow:0 7px 30px #20205007;border:1px solid #e3e2ee}
+.studio input,.studio select,.studio textarea{width:100%;min-width:0;border:1px solid #d9d7e9;background:#fbfbfe;color:#191731;padding:12px;border-radius:10px;font:400 16px/1.4 'Segoe UI',sans-serif}
+.studio input:focus,.studio textarea:focus,.studio select:focus{outline:2px solid #8567ff}
+.studio textarea{resize:vertical}
+.studio .search{max-width:420px;margin-bottom:16px}
+.studio .course-line{display:grid;align-items:center;width:100%;grid-template-columns:54px minmax(0,1fr) auto 72px;gap:20px;padding:18px 8px;text-align:left;border-top:1px solid #eeecf7;overflow-wrap:anywhere}
+.studio .course-line:hover{background:#faf9ff}
+.studio .course-line strong{font-size:18px}
+.studio .course-line span:last-child,.studio .add,.studio .sync{color:#6541db}
+.studio .course-line span:last-child{text-align:right}
+.studio .tile{display:grid;place-items:center;width:54px;height:54px;color:white;border-radius:15px;font-size:20px}
+.studio .badge{padding:6px 12px;background:#f2f0f9;border-radius:99px;font-size:13px}
+.studio .Published{background:#ddf8ed;color:#086a4e}
+.studio .sticky{position:sticky;top:0;z-index:2;padding:14px 0;background:#f4f1fe;margin-bottom:24px;box-shadow:0 0 0 5px #f4f1fe}
+.studio .outline{background:white;padding:12px 16px;border-radius:11px;border:1px solid #ddd8ed}
+.studio .sync{font-size:14px;max-width:340px}
+.studio label,.studio .lesson-fields,.studio .media-box{display:grid;gap:8px;min-width:0;font-weight:600;font-size:14px;align-content:start}
+.studio .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.studio .wide{grid-column:span 2}
+.studio input[type=color]{width:68px;height:48px;padding:4px}
+.studio .builder{display:grid;grid-template-columns:minmax(270px,1fr) minmax(0,2fr);gap:22px;align-items:start;margin-top:24px}
+.studio .lesson-row{width:100%;display:flex;gap:14px;padding:15px 12px;border-radius:12px;text-align:left;margin:6px 0;overflow-wrap:anywhere}
+.studio .lesson-row small{text-transform:capitalize}
+.studio .lesson-row[aria-current=true],.studio .video-list button[aria-pressed=true]{color:#532ec5;background:#f0edff}
+.studio .add{padding:18px 0 6px;border-top:1px solid #e6e3ee;margin:18px 0}
+.studio .remove{color:#ae2841}
+.studio .lesson-fields{border:none;margin:18px 0 0;padding:0;gap:18px}
+.studio button:disabled{opacity:.48;cursor:default}
+.studio .media-box{padding:18px;background:#f6f5ff;border-radius:12px;gap:15px;overflow-wrap:anywhere}
+.studio .media-box .tools input{flex:1 1 200px}
+.studio .video-list{max-height:290px;overflow:auto}
+.studio .video-list button{width:100%;border-bottom:1px solid #e6e3ee;text-align:left;background:white;padding:14px;overflow-wrap:anywhere}
+@media(max-width:800px){.studio .builder{grid-template-columns:1fr}.studio .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.studio .tools{gap:10px}.studio header{height:auto;padding:18px 0;flex-wrap:wrap}.studio .sheet{padding:17px}.studio .sticky{position:static}.studio .course-line{grid-template-columns:40px 1fr;gap:10px}.studio .tile{width:40px;height:40px;font-size:16px}.studio .course-line .badge{grid-column:2;justify-self:start}.studio .course-line span:last-child{display:none}.studio .sync{width:100%}}

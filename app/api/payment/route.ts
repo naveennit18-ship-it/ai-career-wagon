@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { randomUUID } from 'node:crypto'
-import { courses } from '../../courses'
+import { publicCatalog } from '../store'
 import { matches, signed } from './checks'
 
 const reply=(message:string,status:number)=>Response.json({message},{status})
@@ -43,7 +43,7 @@ export async function POST(req:Request) {
     }
     const body=JSON.parse(raw)
     if(webhook===null&&body.action==='order'){
-      const course=courses.find(c=>c.id===body.courseId)
+      const course=(await publicCatalog()).find(c=>c.id===body.courseId&&c.listed&&Number(c.price.replaceAll(',',''))>0)
       if(!course) return reply('Unknown course',400)
       const amount=Number(course.price.replaceAll(',',''))*100
       const {data:enrolled,error}=await db.from('test_enrollments').select('course_id').eq('student_id',uid!).eq('course_id',course.id).maybeSingle()

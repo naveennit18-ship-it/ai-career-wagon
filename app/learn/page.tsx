@@ -1,13 +1,11 @@
 'use client'
 import {useEffect,useRef,useState,type CSSProperties,type FormEvent} from 'react'
 import {client} from '../supabase'
-import {courses} from '../courses'
-import {notes,summary,clock,type Progress} from './learning'
+import type {View as Course} from '../catalog'
+import {summary,clock,type Progress} from './learning'
 import Video from './Video'
 import './style.css'
 
-const catalog=courses.filter(c=>notes[c.id])
-type Course=typeof catalog[number]
 type Selection={course:Course,index:number}
 export default function Learning(){
  const [id,setId]=useState<string|null>(null)
@@ -22,6 +20,7 @@ export default function Learning(){
 }
 
 function Dashboard({id}:{id:string}){
+ const [catalog,setCatalog]=useState<Course[]>([])
  const [admin,setAdmin]=useState(false)
  const [access,setAccess]=useState<string[]>([])
  const [rows,setRows]=useState<Progress[]>([])
@@ -37,13 +36,19 @@ function Dashboard({id}:{id:string}){
  useEffect(()=>{
    let active=true
    async function load(){
-     const [account,enrollments,progress]=await Promise.all([
+     const session=await client.auth.getSession()
+     const [response,account,enrollments,progress]=await Promise.all([
+       fetch('/api/catalog',{headers:{Authorization:'Bearer '+session.data.session?.access_token}}),
        client.rpc('lms_account'),client.from('enrollments').select('course_id,expires_at').eq('student_id',id),
        client.from('lesson_progress').select('*').eq('student_id',id)])
      if(!active)return
      if(account.error||enrollments.error||progress.error){
        setStatus('Unable to load your courses. Please refresh or sign in again.');return
      }
+     if(!response.ok)throw Error()
+     const catalog:Course[]=(await response.json()).catalog
+     if(!active)return
+     setCatalog(catalog)
      const allowed=enrollments.data.filter(e=>!e.expires_at||Date.parse(e.expires_at)>Date.now()).map(e=>e.course_id)
      const preview=account.data?.admin===true
      setAccess(allowed)
@@ -54,7 +59,7 @@ function Dashboard({id}:{id:string}){
      const params=new URLSearchParams(location.search)
      const course=catalog.find(c=>c.id===params.get('course'))
      if(course&&(preview||allowed.includes(course.id))){
-       const index=Number(params.get('lesson'))
+       const index=course.keys.indexOf(Number(params.get('lesson')))
        setSelected({course,index:Number.isInteger(index)&&course.topics[index]?index:0})
      }else if(course)setNotice('This course requires an active enrollment.')
    }
@@ -64,7 +69,7 @@ function Dashboard({id}:{id:string}){
 
  const queued=useRef(0)
  function write(row:Progress){
-   const key=row.course_id+row.lesson
+   const key=row.course_id+':'+row.lesson
    dirty.current.set(key,row)
    queued.current++
    setSync('Saving…')
@@ -77,9 +82,9 @@ function Dashboard({id}:{id:string}){
    })
  }
  function save(c:Course,i:number,seconds?:number,completed?:boolean){
-   const prev=latest.current.find(r=>r.course_id===c.id&&r.lesson===i)
+   const prev=latest.current.find(r=>r.course_id===c.id&&r.lesson===c.keys[i])
    const newest=latest.current.reduce((max,r)=>Math.max(max,Date.parse(r.updated_at)),0)
-   const row={course_id:c.id,lesson:i,updated_at:new Date(Math.max(Date.now(),newest+1)).toISOString(),
+   const row={course_id:c.id,lesson:c.keys[i],updated_at:new Date(Math.max(Date.now(),newest+1)).toISOString(),
      position_seconds:seconds??prev?.position_seconds??0,completed:completed??prev?.completed??false}
    latest.current=[...latest.current.filter(r=>r!==prev),row]
    setRows(latest.current)
@@ -96,7 +101,7 @@ function Dashboard({id}:{id:string}){
  function open(course:Course,index:number){
    requested.current=true
    setSelected({course,index})
-   history.replaceState(null,'','/learn?course='+course.id+'&lesson='+index)
+   history.replaceState(null,'','/learn?course='+course.id+'&lesson='+course.keys[index])
    window.scrollTo(0,0)
  }
  async function enroll(event:FormEvent<HTMLFormElement>){
@@ -114,7 +119,7 @@ function Dashboard({id}:{id:string}){
  if(status)return <p role="status">{status}</p>
  const visible=catalog.filter(c=>admin||access.includes(c.id))
  const list=visible.map(course=>{
-   const records=rows.filter(r=>r.course_id===course.id)
+   const records=rows.filter(r=>r.course_id===course.id&&course.keys.includes(r.lesson)).map(r=>({...r,lesson:course.keys.indexOf(r.lesson)}))
    return {course,...summary(records,course.topics.length),records}
  }).sort((a,b)=>(b.recent?.updated_at||'').localeCompare(a.recent?.updated_at||''))
  const syncLabel=<span className="save" role="status">{sync} {sync==='Unsaved changes'&&<button onClick={()=>dirty.current.forEach(row=>write(row))}>Retry</button>}</span>
@@ -122,7 +127,7 @@ function Dashboard({id}:{id:string}){
    const {course:c,index:i}=selected
    const progress=list.find(item=>item.course.id===c.id)!
    const record=progress.records.find(r=>r.lesson===i)
-   const note=notes[c.id][i]
+   const note=c.readings[i]
    const video=c.videoLessons?.includes(i)
    return <>
     <div className="learning-bar"><button onClick={()=>{setSelected(null);history.replaceState(null,'','/learn')}}>← My learning</button>{syncLabel}</div>
@@ -130,9 +135,9 @@ function Dashboard({id}:{id:string}){
      <article className="panel lesson-body">
       <div className="eyebrow">{!access.includes(c.id)?'Admin preview · ':''}Lesson {i+1} of {c.topics.length}</div>
       <h1>{c.topics[i]}</h1>
-      {video?<Video key={c.id+i} course={c.id} lesson={i} title={c.topics[i]} start={record?.position_seconds||0}
+      {video?<Video key={c.id+i} course={c.id} lesson={c.keys[i]} title={c.topics[i]} start={record?.position_seconds||0}
         save={(seconds,ended)=>save(c,i,seconds,ended||undefined)}/>:
-        <><h3>{note[0]}</h3><p>{note[1]}</p><div className="practice"><b>Try it yourself</b><p>{note[2]}</p></div></>}
+        <>{note[0]&&<h3>{note[0]}</h3>}<p style={{whiteSpace:"pre-wrap"}}>{note[1]}</p>{note[2]&&<div className="practice"><b>Try it yourself</b><p>{note[2]}</p></div>}</>}
       <div className="lesson-controls">
        <button disabled={i===0} onClick={()=>open(c,i-1)}>← Previous</button>
        <button className="primary" onClick={()=>save(c,i,undefined,!record?.completed)}>{record?.completed?'✓ Completed · Undo':'Mark complete'}</button>
@@ -141,7 +146,7 @@ function Dashboard({id}:{id:string}){
      </article>
      <aside className="panel syllabus"><h2>{c.title}</h2>
       <Meter done={progress.finished} total={c.topics.length}/>
-      {c.topics.map((topic,n)=><button key={topic} aria-current={i===n?'step':undefined} onClick={()=>open(c,n)}>
+      {c.topics.map((topic,n)=><button key={c.keys[n]} aria-current={i===n?'step':undefined} onClick={()=>open(c,n)}>
        <span>{progress.records.some(r=>r.lesson===n&&r.completed)?'✓':n+1}</span>
        <span>{topic}<small>{c.videoLessons?.includes(n)?'Video':'Reading'}</small></span></button>)}
      </aside>
@@ -149,22 +154,23 @@ function Dashboard({id}:{id:string}){
    </>
  }
  return <>
+   {admin&&<p><a className="learning-link" href="/admin">Manage courses →</a></p>}
    <div className="learning-bar"><div><div className="eyebrow">Student dashboard</div><h1>My learning</h1></div>{syncLabel}</div>
    <div className="stats"><span><strong>{admin?visible.length:access.length}</strong> {admin?'Available':'Enrolled'}</span><span><strong>{list.filter(x=>x.recent&&x.percent<100).length}</strong> In progress</span><span><strong>{list.filter(x=>x.percent===100).length}</strong> Completed</span></div>
    {!list.length&&<section className="panel"><h2>Your courses will appear here</h2><p>Ask the course administrator to enroll your verified account. Online checkout is currently closed.</p><a href="/#courses">Explore courses →</a></section>}
    <div className="learning-grid">{list.map(({course:c,next,finished,percent,recent,records})=>{
      const seconds=records.find(r=>r.lesson===next)?.position_seconds||0
      return <section key={c.id} className="panel course-panel">
-       <div className="cover" style={{'--base':c.base,'--glow':c.glow} as CSSProperties}><strong>{c.label}</strong><img alt="" src={'/topic'+courses.indexOf(c)%3+'.svg'}/></div>
+       <div className="cover" style={{'--base':c.base,'--glow':c.glow} as CSSProperties}><strong>{c.label}</strong><img alt="" src={'/topic'+catalog.indexOf(c)%3+'.svg'}/></div>
        <div className="course-inner"><div className="eyebrow">{access.includes(c.id)?'Enrolled':'Admin preview'} · {c.level}</div>
        <h2>{c.title}</h2><Meter done={finished} total={c.topics.length}/>
        <p>{percent===100?'All lessons complete':c.topics[next]+(seconds?' · '+clock(seconds):'')}</p>
        <button className="primary" onClick={()=>open(c,next)}>{percent===100?'Review course':recent?'Continue learning':'Start course'} →</button></div>
      </section>
    })}</div>
-   {admin&&<section className="panel enroll"><h2>Enroll a student</h2><p>Grant ongoing access to a verified account. No payment is collected.</p>
+   {admin&&<section id="enroll" className="panel enroll"><h2>Enroll a student</h2><p>Grant ongoing access to a verified account. No payment is collected.</p>
     <form onSubmit={enroll}><label>Student email<input type="email" name="email" placeholder="student@example.com" required/></label>
-    <label>Course<select name="course">{catalog.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
+    <label>Course<select name="course">{catalog.filter(c=>c.listed).map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
     <button className="primary" disabled={pending}>{pending?'Enrolling…':'Enroll student'}</button></form></section>}
    <p role="status">{notice}</p>
  </>

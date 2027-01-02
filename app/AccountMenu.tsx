@@ -102,6 +102,7 @@ export default function AccountMenu() {
       {session&&mode!=='reset'?<>
         <h2 id="account-heading">{!account&&!loadError?'Loading account…':account?.admin?'Admin overview':'My account'}</h2>
         <p>{session.user.email}</p>
+        {account?.admin&&<p><a className="learning-link" href="/admin">Manage courses →</a></p>}
         <a className="learning-link" href="/learn">{account?.admin?'My learning & enrollment':'My learning'} →</a>
         {loadError?<button onClick={()=>retry(attempt+1)}>Account unavailable. Retry</button>:!account?null:
         account.admin?<><h3>Latest registrations</h3><ul>{account.members?.map(member=><li key={member.email}>{member.email} · {member.verified?'Verified':'Pending'}</li>)}</ul></>:
