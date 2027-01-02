@@ -4,6 +4,9 @@ import {client} from '../supabase'
 import type {View as Course} from '../catalog'
 import {summary,clock,type Progress} from './learning'
 import Video from './Video'
+import Assessment from './Assessment'
+import {Certificates} from './Certificates'
+import {assessment,type Attempt,type Certificate} from '../assessment'
 import './style.css'
 
 type Selection={course:Course,index:number}
@@ -20,6 +23,21 @@ export default function Learning(){
 }
 
 function Dashboard({id}:{id:string}){
+ const [attempts,setAttempts]=useState<Attempt[]>([])
+ const [awards,setAwards]=useState<Certificate[]>([])
+ const [assessmentError,setAssessmentError]=useState('')
+ const sequence=useRef(0)
+ async function refresh(){
+   const ticket=++sequence.current
+   try{
+     const result=await assessment('status')
+     if(ticket!==sequence.current)return
+     setAttempts(result.results);setAwards(result.certificates);setAssessmentError('')
+   }catch{
+     if(ticket===sequence.current)setAssessmentError('Assessment status unavailable.')
+   }
+ }
+ useEffect(()=>{refresh()},[id])
  const [catalog,setCatalog]=useState<Course[]>([])
  const [admin,setAdmin]=useState(false)
  const [access,setAccess]=useState<string[]>([])
@@ -68,7 +86,7 @@ function Dashboard({id}:{id:string}){
  },[id])
 
  const queued=useRef(0)
- function write(row:Progress){
+ function write(row:Progress,checkAward=row.completed){
    const key=row.course_id+':'+row.lesson
    dirty.current.set(key,row)
    queued.current++
@@ -76,6 +94,7 @@ function Dashboard({id}:{id:string}){
    queue.current=queue.current.then(async()=>{
      const {error}=await client.from('lesson_progress').upsert({...row,student_id:id})
      if(error)throw error
+     if(checkAward)void refresh()
      if(dirty.current.get(key)===row)dirty.current.delete(key)
    }).catch(()=>{/* Keep failed changes in the retry map. */}).finally(()=>{
      if(--queued.current===0)setSync(dirty.current.size?'Unsaved changes':'Progress saved')
@@ -88,7 +107,7 @@ function Dashboard({id}:{id:string}){
      position_seconds:seconds??prev?.position_seconds??0,completed:completed??prev?.completed??false}
    latest.current=[...latest.current.filter(r=>r!==prev),row]
    setRows(latest.current)
-   write(row)
+   write(row,completed===true)
  }
  // The outgoing video flushes its last position during effect cleanup.
  // Record the incoming reading afterwards so Continue opens the right lesson.
@@ -119,9 +138,18 @@ function Dashboard({id}:{id:string}){
  if(status)return <p role="status">{status}</p>
  const visible=catalog.filter(c=>admin||access.includes(c.id))
  const list=visible.map(course=>{
-   const records=rows.filter(r=>r.course_id===course.id&&course.keys.includes(r.lesson)).map(r=>({...r,lesson:course.keys.indexOf(r.lesson)}))
+   const records=course.keys.flatMap((key,i)=>{
+     const base=rows.find(r=>r.course_id===course.id&&r.lesson===key)
+     const result=attempts.find(a=>a.course_id===course.id&&a.lesson===key)
+     if(!base&&!result)return []
+     const graded=['quiz','assignment'].includes(course.kinds[i])
+     return [{course_id:course.id,lesson:i,position_seconds:base?.position_seconds||0,
+       completed:graded?result?.state==='approved'||result?.state==='passed':!!base?.completed,
+       updated_at:result?.submitted_at||base.updated_at}]
+   })
    return {course,...summary(records,course.topics.length),records}
  }).sort((a,b)=>(b.recent?.updated_at||'').localeCompare(a.recent?.updated_at||''))
+ const retryStatus=assessmentError&&<p role="alert">{assessmentError} <button onClick={refresh}>Retry</button></p>
  const syncLabel=<span className="save" role="status">{sync} {sync==='Unsaved changes'&&<button onClick={()=>dirty.current.forEach(row=>write(row))}>Retry</button>}</span>
  if(selected){
    const {course:c,index:i}=selected
@@ -129,18 +157,22 @@ function Dashboard({id}:{id:string}){
    const record=progress.records.find(r=>r.lesson===i)
    const note=c.readings[i]
    const video=c.videoLessons?.includes(i)
+   const graded=['quiz','assignment'].includes(c.kinds[i])
+   const attempt=attempts.find(a=>a.course_id===c.id&&a.lesson===c.keys[i])
    return <>
     <div className="learning-bar"><button onClick={()=>{setSelected(null);history.replaceState(null,'','/learn')}}>← My learning</button>{syncLabel}</div>
     <div className="workspace">
      <article className="panel lesson-body">
       <div className="eyebrow">{!access.includes(c.id)?'Admin preview · ':''}Lesson {i+1} of {c.topics.length}</div>
       <h1>{c.topics[i]}</h1>
-      {video?<Video key={c.id+i} course={c.id} lesson={c.keys[i]} title={c.topics[i]} start={record?.position_seconds||0}
+      {retryStatus}
+      {graded?<Assessment key={c.id+':'+c.keys[i]+':'+(attempt?.id||'')} course={c} index={i} attempt={attempt} refresh={refresh} preview={!access.includes(c.id)}/>:video?<Video key={c.id+i} course={c.id} lesson={c.keys[i]} title={c.topics[i]} start={record?.position_seconds||0}
         save={(seconds,ended)=>save(c,i,seconds,ended||undefined)}/>:
         <>{note[0]&&<h3>{note[0]}</h3>}<p style={{whiteSpace:"pre-wrap"}}>{note[1]}</p>{note[2]&&<div className="practice"><b>Try it yourself</b><p>{note[2]}</p></div>}</>}
+      {awards.some(a=>a.course_id===c.id)&&<p className="practice">Certificate earned · <a href="/learn#certificates">View my certificates →</a></p>}
       <div className="lesson-controls">
        <button disabled={i===0} onClick={()=>open(c,i-1)}>← Previous</button>
-       <button className="primary" onClick={()=>save(c,i,undefined,!record?.completed)}>{record?.completed?'✓ Completed · Undo':'Mark complete'}</button>
+       {!graded&&<button className="primary" onClick={()=>save(c,i,undefined,!record?.completed)}>{record?.completed?'✓ Completed · Undo':'Mark complete'}</button>}
        {i+1<c.topics.length?<button onClick={()=>open(c,i+1)}>Next →</button>:<button onClick={()=>{setSelected(null);history.replaceState(null,'','/learn')}}>Overview →</button>}
       </div>
      </article>
@@ -148,7 +180,7 @@ function Dashboard({id}:{id:string}){
       <Meter done={progress.finished} total={c.topics.length}/>
       {c.topics.map((topic,n)=><button key={c.keys[n]} aria-current={i===n?'step':undefined} onClick={()=>open(c,n)}>
        <span>{progress.records.some(r=>r.lesson===n&&r.completed)?'✓':n+1}</span>
-       <span>{topic}<small>{c.videoLessons?.includes(n)?'Video':'Reading'}</small></span></button>)}
+       <span>{topic}<small>{c.kinds[n].charAt(0).toUpperCase()+c.kinds[n].slice(1)}</small></span></button>)}
      </aside>
     </div>
    </>
@@ -168,6 +200,8 @@ function Dashboard({id}:{id:string}){
        <button className="primary" onClick={()=>open(c,next)}>{percent===100?'Review course':recent?'Continue learning':'Start course'} →</button></div>
      </section>
    })}</div>
+   {retryStatus}
+   <div id="certificates"><Certificates awards={awards} admin={admin}/></div>
    {admin&&<section id="enroll" className="panel enroll"><h2>Enroll a student</h2><p>Grant ongoing access to a verified account. No payment is collected.</p>
     <form onSubmit={enroll}><label>Student email<input type="email" name="email" placeholder="student@example.com" required/></label>
     <label>Course<select name="course">{catalog.filter(c=>c.listed).map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>

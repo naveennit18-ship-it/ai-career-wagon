@@ -4,6 +4,7 @@ import {type CourseDoc,type Entry,type Lesson,validate} from '../catalog'
 import {client} from '../supabase'
 import {request} from './request'
 import Media from './Media'
+import {AssessmentEditor,question,Reviews} from './Assessments'
 import './studio.css'
 
 function blank():Entry{
@@ -42,6 +43,7 @@ export default function Studio(){
        </button>)}
        {!matches?.length&&<p>No courses found.</p>}
       </section>
+      <Reviews/>
     </>}
    </main>
  </div>
@@ -70,7 +72,7 @@ function Editor({initial,close,saved}:{initial:Entry,close:()=>void,saved:(item:
  }
  function add(kind:Lesson['kind']){
    const key=crypto.getRandomValues(new Uint32Array(1))[0]>>>1
-   change({lessons:[...lessons,{key,title:'',kind,heading:'',body:'',practice:'',video:''}]})
+   change({lessons:[...lessons,{key,title:'',kind,heading:'',body:'',practice:'',video:'',...(kind==='quiz'?{passMark:70,questions:[question()]}:{})}]})
    setIndex(lessons.length)
  }
  function move(to:number){
@@ -113,7 +115,9 @@ function Editor({initial,close,saved}:{initial:Entry,close:()=>void,saved:(item:
    <section className="sheet"><h2>Lessons · {lessons.length}</h2>
     {lessons.map((lesson,i)=><button disabled={locked} className="lesson-row" key={lesson.key} aria-current={i===index} onClick={()=>setIndex(i)}>
      <span>{i+1}</span><span>{lesson.title||'Untitled lesson'}<small>{lesson.kind}</small></span></button>)}
-    <div className="tools add"><button disabled={locked} onClick={()=>add('reading')}>＋ Reading</button><button disabled={locked} onClick={()=>add('video')}>＋ Video</button></div>
+    <div className="tools add"><button disabled={locked} onClick={()=>add('reading')}>＋ Reading</button><button disabled={locked} onClick={()=>add('video')}>＋ Video</button>
+     <button disabled={locked} onClick={()=>add('quiz')}>＋ Quiz</button>
+     <button disabled={locked} onClick={()=>add('assignment')}>＋ Assignment</button></div>
     {undo&&<button disabled={locked} onClick={()=>{const restored=[...lessons];restored.splice(undo.index,0,undo.lesson);change({lessons:restored});setIndex(Math.min(undo.index,lessons.length));setUndo(null)}}>Undo removal</button>}
    </section>
    <section className="sheet">{!l?<><h2>Start your curriculum</h2><p>Add a reading or video lesson to begin.</p></>:<>
@@ -125,6 +129,7 @@ function Editor({initial,close,saved}:{initial:Entry,close:()=>void,saved:(item:
       }}>Remove</button></div></div>
     <fieldset disabled={locked} className="lesson-fields">
      <label>Lesson title<input maxLength={160} value={l.title} onChange={e=>edit({title:e.target.value})}/></label>
+     <AssessmentEditor lesson={l} edit={edit}/>
      {l.kind==='reading'&&<>
       <label>Heading<input value={l.heading} maxLength={220} onChange={e=>edit({heading:e.target.value})}/></label>
       <label>Lesson text<textarea rows={9} value={l.body} onChange={e=>edit({body:e.target.value})}/></label>

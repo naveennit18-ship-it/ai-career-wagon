@@ -42,3 +42,11 @@
 .studio .video-list{max-height:290px;overflow:auto}
 .studio .video-list button{width:100%;border-bottom:1px solid #e6e3ee;text-align:left;background:white;padding:14px;overflow-wrap:anywhere}
 @media(max-width:800px){.studio .builder{grid-template-columns:1fr}.studio .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.studio .tools{gap:10px}.studio header{height:auto;padding:18px 0;flex-wrap:wrap}.studio .sheet{padding:17px}.studio .sticky{position:static}.studio .course-line{grid-template-columns:40px 1fr;gap:10px}.studio .tile{width:40px;height:40px;font-size:16px}.studio .course-line .badge{grid-column:2;justify-self:start}.studio .course-line span:last-child{display:none}.studio .sync{width:100%}}
+
+.studio .question-block,.studio .reviews form{display:grid;gap:14px}
+.studio .question-block,.studio .submission{padding:18px;border-radius:14px;background:#f6f5ff;overflow-wrap:anywhere}
+.studio .choice-row{display:flex;gap:12px;align-items:center}
+.studio input[type=radio]{width:19px;height:19px;accent-color:var(--accent);flex-shrink:0}
+.studio .reviews{margin-top:24px}
+.studio .reviews p{white-space:pre-wrap;overflow-wrap:anywhere}
+.studio .reviews summary{font-size:16px;cursor:pointer}
