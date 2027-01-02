@@ -1,0 +1,38 @@
+import {createClient} from '@supabase/supabase-js'
+import {courses} from '../../courses'
+import {signedPlayer,playbackDeadline} from './stream'
+
+function reply(status:number,body:object){
+  return Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
+}
+
+export async function POST(req:Request){
+  const token=req.headers.get('authorization')?.match(/^Bearer (\S+)$/)?.[1]
+  if(!token) return reply(401,{message:'Sign in to watch lessons.'})
+  const body=await req.json().catch(()=>null)
+  const course=courses.find(c=>c.id===body?.courseId)
+  const index=body?.lesson
+  if(!course||!Number.isInteger(index)||index<0||index>=course.topics.length)
+    return reply(400,{message:'Unknown lesson.'})
+  try{
+    const db=createClient('https://yyscfaklrlylxpwcvmid.supabase.co',
+      'sb_publishable_iV-ilo5edPYGPYLAcR4Srg_NTelhHJW',{
+        global:{headers:{Authorization:'Bearer '+token}},
+        auth:{persistSession:false,autoRefreshToken:false}
+      })
+    const {data:{user}}=await db.auth.getUser(token)
+    if(!user?.email_confirmed_at) return reply(401,{message:'Verified login required.'})
+    const {data,error}=await db.from('enrollments').select('expires_at')
+      .eq('student_id',user.id).eq('course_id',course.id).maybeSingle()
+    if(error) throw error
+    const expires=playbackDeadline(data,Date.now())
+    if(!expires) return reply(403,{message:'An active enrollment is required.'})
+    const videos=JSON.parse(process.env.BUNNY_LESSONS_JSON||'{}')[course.id]
+    const src=signedPlayer(process.env.BUNNY_LIBRARY_ID||'',process.env.BUNNY_EMBED_KEY||'',
+      Array.isArray(videos)?videos[index]:null,expires)
+    if(src) return reply(200,{src})
+  }catch{
+    return reply(503,{message:'Playback unavailable. Please try again later.'})
+  }
+  return reply(404,{message:'This lesson has not been published yet.'})
+}

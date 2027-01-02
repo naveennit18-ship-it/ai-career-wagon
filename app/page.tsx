@@ -2,6 +2,7 @@
 import {useState,useRef,type CSSProperties} from 'react'
 import {courses} from './courses'
 import Checkout from './Checkout'
+import Lessons from './Lessons'
 import AccountMenu from './AccountMenu'
 type Course = (typeof courses)[number]
 export default function Home(){
@@ -37,5 +38,5 @@ return <>
 </main><footer><div className="wrap row">AI Career Wagon · Homepage preview<a href="#">Back to top ↑</a></div></footer>
 
 <dialog ref={modal} aria-label="Homepage preview"><form method="dialog"><button aria-label="Close">×</button></form><b>Homepage preview</b>
-{course&&<><h2>{course.title}</h2><p>{course.level} · {course.hours} hours · ₹{course.price}</p><b>Your project</b><p>{course.project}</p><b>Course outline</b><ol>{course.topics.map(t=><li key={t}>{t}</li>)}</ol><small>Sample course and price · Enrollment closed</small><Checkout key={course.id} courseId={course.id}/></>}
+{course&&<><h2>{course.title}</h2><p>{course.level} · {course.hours} hours · ₹{course.price}</p><b>Your project</b><p>{course.project}</p><b>Course outline</b><Lessons key={course.id} courseId={course.id} topics={course.topics}/><small>Sample course and price · Enrollment closed</small><Checkout key={course.id} courseId={course.id}/></>}
 </dialog></>}
