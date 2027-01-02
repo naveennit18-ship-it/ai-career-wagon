@@ -4,6 +4,7 @@ import {type CourseDoc,type Entry,type Lesson,validate} from '../catalog'
 import {client} from '../supabase'
 import {request} from './request'
 import Media from './Media'
+import Inbox from './Inbox'
 import {AssessmentEditor,question,Reviews} from './Assessments'
 import './studio.css'
 
@@ -34,6 +35,7 @@ export default function Studio(){
     }}/>:
     <>
       <div className="heading"><div><b>ADMIN DASHBOARD</b><h1>Courses</h1></div><button className="primary" onClick={()=>setCurrent(blank())}>＋ New course</button></div>
+      <Inbox/>
       <div className="counts">{items.filter(i=>i.listed).length} published · {items.filter(i=>!i.published).length} drafts · {items.filter(i=>i.published&&!i.listed).length} unlisted</div>
       <section className="sheet"><input className="search" placeholder="Search courses" aria-label="Search courses" value={search} onChange={e=>setSearch(e.target.value)}/>
        {matches?.map(row=><button key={row.id} className="course-line" onClick={()=>setCurrent(row)}>

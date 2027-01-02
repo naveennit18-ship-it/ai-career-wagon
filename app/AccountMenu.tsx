@@ -107,6 +107,7 @@ export default function AccountMenu() {
         <p>{session.user.email}</p>
         {account?.admin&&<p><a className="learning-link" href="/admin">Manage courses →</a></p>}
         <a className="learning-link" href="/learn">{account?.admin?'My learning & enrollment':'My learning'} →</a>
+        <p><a className="learning-link" href="/purchases">Purchases & invoices →</a></p>
         {loadError?<button onClick={()=>retry(attempt+1)}>Account unavailable. Retry</button>:!account?null:
         account.admin?<><h3>Latest registrations</h3><ul>{account.members?.map(member=><li key={member.email}>{member.email} · {member.verified?'Verified':'Pending'}</li>)}</ul></>:
         <p>{account.courses? 'Active enrollments: '+account.courses:'No active courses yet. You can browse the sample courses below.'}</p>}
@@ -117,7 +118,7 @@ export default function AccountMenu() {
           {mode!=='reset'&&<label>Email<input type="email" name="email" autoComplete="email" required/></label>}
           {mode!=='forgot'&&<label>Password<input type="password" name="password" autoComplete={mode==='login'?'current-password':'new-password'} minLength={mode==='login'?1:8} required placeholder={mode==='login'?'':'At least 8 characters'}/></label>}
           {mode==='login'&&<button type="button" disabled={busy} onClick={()=>open('forgot')}>Forgot password?</button>}
-          {mode==='register'&&<small>We'll send a confirmation link to your email. Check your spam folder if it doesn't arrive.</small>}
+          {mode==='register'&&<small>We'll send a confirmation link to your email. Check your spam folder if it doesn't arrive. Review our <a href="/terms" target="_blank">terms</a> and <a href="/privacy" target="_blank">privacy policy</a>.</small>}
           <button type="submit" className="primary" disabled={busy}>{busy?'Please wait…':action[mode]}</button>
         </form>
         {mode!=='reset'&&<button disabled={busy} onClick={()=>open(mode==='login'?'register':'login')}>{mode==='login'?'Create an account':'Back to login'}</button>}

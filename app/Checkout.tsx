@@ -95,6 +95,7 @@ export default function Checkout({courseId,title,price,live}:{
   if(role==='loading'||(!live&&role!=='admin'))return null
   if(role==='guest')return <section className="checkout"><a className="primary" href={'/?login=1&returnCourse='+encodeURIComponent(courseId)}>Log in to buy · ₹{price}</a></section>
   return <section className="checkout">
+    {live&&<p><a href="/terms" target="_blank">Terms</a> · <a href="/refunds" target="_blank">Refunds</a> · <a href="/delivery" target="_blank">Delivery</a> · <a href="/purchases">Invoices</a></p>}
     {enrolled?<a className="primary" href={'/learn?course='+encodeURIComponent(courseId)}>Open course →</a>:<>
       {!pending&&<button disabled={busy} className="primary" onClick={start}>
         {busy?'Please wait…':live?'Buy course · ₹'+price:'Test Razorpay checkout'}

@@ -22,6 +22,18 @@ export async function POST(req:Request){
    if(raw.length>1500000)return reply(413,{message:'Course content is too large.'})
    const body=JSON.parse(raw)
    const {action}=body
+   if(action==='support'){
+     const db=store()
+     if(body.id!==undefined){
+       if(typeof body.id!=='string'||!/^[0-9a-f-]{36}$/.test(body.id))return reply(400,{message:'Invalid ticket.'})
+       const update=await db.from('support_requests').update({resolved:true}).eq('id',body.id)
+       if(update.error)throw update.error
+     }
+     const {data,error}=await db.from('support_requests').select('id,email,message,created_at')
+       .eq('resolved',false).order('created_at').limit(50)
+     if(error)throw error
+     return reply(200,{tickets:data})
+   }
    if(action==='list')return reply(200,{items:await entries()})
    if(action==='videos'){
      const query=new URLSearchParams({page:'1',itemsPerPage:'100',orderBy:'date',search:String(body.search||'').slice(0,150)})
