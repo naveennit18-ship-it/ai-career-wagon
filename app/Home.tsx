@@ -37,5 +37,5 @@ return <>
 </main><footer><div className="wrap row">AI Career Wagon · Course catalog<a href="#">Back to top ↑</a></div></footer>
 
 <dialog ref={modal} aria-label="Course details"><form method="dialog"><button aria-label="Close">×</button></form><b>Course details</b>
-{course&&<><h2>{course.title}</h2><p>{course.level} · {course.hours} hours · ₹{course.price}</p><b>Your project</b><p>{course.project}</p><b>Course outline</b><Lessons key={'lessons-'+course.id} course={course}/><small>{course.listed?'Admin enrollment · Online checkout closed':'Sample course · Coming soon'}</small><Checkout key={course.id} courseId={course.id}/></>}
+{course&&<><h2>{course.title}</h2><p>{course.level} · {course.hours} hours · ₹{course.price}</p><b>Your project</b><p>{course.project}</p><b>Course outline</b><Lessons key={'lessons-'+course.id} course={course}/><small>{course.listed?'Admin enrollment · Online checkout closed':'Sample course · Coming soon'}</small>{course.listed&&Number(course.price.replaceAll(',',''))>0&&<Checkout key={course.id} courseId={course.id}/>}</>}
 </dialog></>}
