@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { type Session } from '@supabase/supabase-js'
 
 import { client } from './supabase'
+import {coursePath} from './storefront'
 type Account = {
   admin: boolean
   courses: number
@@ -77,7 +78,7 @@ export default function AccountMenu() {
         if(error) throw error
         if(new URLSearchParams(location.search).get('login')==='1'){
           const target=new URLSearchParams(location.search).get('returnCourse')
-          location.assign(target?'/?buy='+encodeURIComponent(target):'/learn')
+          location.assign(target&&/^[a-z0-9-]{1,64}$/.test(target)?coursePath(target):'/learn')
         }
       }
       form.reset()
@@ -110,7 +111,7 @@ export default function AccountMenu() {
         <p><a className="learning-link" href="/purchases">Purchases & invoices →</a></p>
         {loadError?<button onClick={()=>retry(attempt+1)}>Account unavailable. Retry</button>:!account?null:
         account.admin?<><h3>Latest registrations</h3><ul>{account.members?.map(member=><li key={member.email}>{member.email} · {member.verified?'Verified':'Pending'}</li>)}</ul></>:
-        <p>{account.courses? 'Active enrollments: '+account.courses:'No active courses yet. You can browse the sample courses below.'}</p>}
+        <p>{account.courses? 'Active enrollments: '+account.courses:'No active courses yet. Explore the course library to get started.'}</p>}
         <button className="primary" disabled={busy} onClick={logout}>Log out</button>
       </>:<>
         <h2 id="account-heading">{heading[mode]}</h2>
