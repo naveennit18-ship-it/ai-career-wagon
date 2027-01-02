@@ -1,9 +1,11 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {client} from './supabase'
+import {courses} from './courses'
 
 export default function Lessons({courseId,topics}:{courseId:string,topics:string[]}){
   const [user,setUser]=useState('')
+  const available=courses.find(c=>c.id===courseId)?.videoLessons
   const [player,setPlayer]=useState<{src:string,title:string}|null>(null)
   const [message,setMessage]=useState('')
   const pending=useRef<AbortController|null>(null)
@@ -49,14 +51,15 @@ export default function Lessons({courseId,topics}:{courseId:string,topics:string
       if(request.signal.aborted) return
       if(!response.ok){setMessage(result.message);return}
       setPlayer({src:result.src,title:topics[lesson]})
-      setMessage('')
+      setMessage(result.preview?'Admin preview':'')
     }catch{
       if(!request.signal.aborted) setMessage('Unable to load the lesson. Please try again.')
     }
   }
   return <section className="lessons" ref={section}>
-    <ol>{topics.map((topic,i)=><li key={topic}>{user?
-      <button onClick={()=>play(i)} aria-label={'Play '+topic}>▷ {topic}</button>:topic}</li>)}</ol>
+    <ol>{topics.map((topic,i)=><li key={topic}>{available?.includes(i)?
+      user?<button onClick={()=>play(i)} aria-label={'Play '+topic}>▷ {topic}</button>
+        :topic+' · Sign in to watch':topic}</li>)}</ol>
     {message&&<p role="status">{message}</p>}
     {player&&<iframe title={player.title} src={player.src} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen/>}
   </section>

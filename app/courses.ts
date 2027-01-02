@@ -76,8 +76,10 @@ export const courses = [
     "topics": [
       "Embeddings",
       "Retrieval",
-      "Evaluating responses"
-    ]
+      "Evaluating responses",
+      "Pinecone RAG project"
+    ],
+    "videoLessons": [3]
   },
   {
     "id": "ml",
@@ -92,7 +94,9 @@ export const courses = [
     "topics": [
       "Cleaning datasets",
       "Training a model",
-      "Measuring accuracy"
-    ]
+      "Measuring accuracy",
+      "Deep learning"
+    ],
+    "videoLessons": [3]
   }
 ]

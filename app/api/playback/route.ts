@@ -12,7 +12,7 @@ export async function POST(req:Request){
   const body=await req.json().catch(()=>null)
   const course=courses.find(c=>c.id===body?.courseId)
   const index=body?.lesson
-  if(!course||!Number.isInteger(index)||index<0||index>=course.topics.length)
+  if(!course||!Number.isInteger(index)||!course.videoLessons?.includes(index))
     return reply(400,{message:'Unknown lesson.'})
   try{
     const db=createClient('https://yyscfaklrlylxpwcvmid.supabase.co',
@@ -25,12 +25,18 @@ export async function POST(req:Request){
     const {data,error}=await db.from('enrollments').select('expires_at')
       .eq('student_id',user.id).eq('course_id',course.id).maybeSingle()
     if(error) throw error
-    const expires=playbackDeadline(data,Date.now())
-    if(!expires) return reply(403,{message:'An active enrollment is required.'})
+    let expires=playbackDeadline(data,Date.now())
+    const preview=!expires
+    if(preview){
+      const account=await db.rpc('lms_account')
+      if(account.error||account.data?.admin!==true)
+        return reply(403,{message:'An active enrollment is required.'})
+      expires=Math.floor(Date.now()/1000)+300
+    }
     const videos=JSON.parse(process.env.BUNNY_LESSONS_JSON||'{}')[course.id]
     const src=signedPlayer(process.env.BUNNY_LIBRARY_ID||'',process.env.BUNNY_EMBED_KEY||'',
       Array.isArray(videos)?videos[index]:null,expires)
-    if(src) return reply(200,{src})
+    if(src) return reply(200,{src,preview})
   }catch{
     return reply(503,{message:'Playback unavailable. Please try again later.'})
   }
