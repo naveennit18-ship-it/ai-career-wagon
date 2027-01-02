@@ -1,0 +1,163 @@
+'use client'
+import {useEffect,useRef,useState,type CSSProperties,type FormEvent} from 'react'
+import {client} from '../supabase'
+import {courses} from '../courses'
+import {notes,summary,clock,type Progress} from './learning'
+import Video from './Video'
+import './style.css'
+
+const catalog=courses.filter(c=>notes[c.id])
+type Course=typeof catalog[number]
+type Selection={course:Course,index:number}
+export default function Learning(){
+ const [id,setId]=useState<string|null>(null)
+ useEffect(()=>{
+   const {data}=client.auth.onAuthStateChange((_,session)=>setId(session?.user.id||''))
+   return ()=>data.subscription.unsubscribe()
+ },[])
+ return <div className="learning">
+  <header className="wrap"><a href="/" className="logo"><span>◈</span> AI Career Wagon</a><a href="/#courses">Browse courses ↗</a></header>
+  <main className="wrap">{id===null?'Loading…':!id?<section className="panel"><h1>My learning</h1><p>Sign in to see your courses and saved lessons.</p><a className="primary" href="/?login=1">Log in</a></section>:<Dashboard key={id} id={id}/>}</main>
+ </div>
+}
+
+function Dashboard({id}:{id:string}){
+ const [admin,setAdmin]=useState(false)
+ const [access,setAccess]=useState<string[]>([])
+ const [rows,setRows]=useState<Progress[]>([])
+ const [status,setStatus]=useState('Loading your courses…')
+ const [selected,setSelected]=useState<Selection|null>(null)
+ const [sync,setSync]=useState('')
+ const [pending,setPending]=useState(false)
+ const [notice,setNotice]=useState('')
+ const queue=useRef(Promise.resolve())
+ const latest=useRef<Progress[]>([])
+ const dirty=useRef(new Map<string,Progress>())
+ useEffect(()=>{
+   let active=true
+   async function load(){
+     const [account,enrollments,progress]=await Promise.all([
+       client.rpc('lms_account'),client.from('enrollments').select('course_id,expires_at').eq('student_id',id),
+       client.from('lesson_progress').select('*').eq('student_id',id)])
+     if(!active)return
+     if(account.error||enrollments.error||progress.error){
+       setStatus('Unable to load your courses. Please refresh or sign in again.');return
+     }
+     const allowed=enrollments.data.filter(e=>!e.expires_at||Date.parse(e.expires_at)>Date.now()).map(e=>e.course_id)
+     const preview=account.data?.admin===true
+     setAccess(allowed)
+     setAdmin(preview)
+     setRows(progress.data)
+     latest.current=progress.data
+     setStatus('')
+     const params=new URLSearchParams(location.search)
+     const course=catalog.find(c=>c.id===params.get('course'))
+     if(course&&(preview||allowed.includes(course.id))){
+       const index=Number(params.get('lesson'))
+       setSelected({course,index:Number.isInteger(index)&&course.topics[index]?index:0})
+     }else if(course)setNotice('This course requires an active enrollment.')
+   }
+   load().catch(()=>{if(active)setStatus('Unable to load your courses. Please refresh.')})
+   return ()=>{active=false}
+ },[id])
+
+ function write(row:Progress){
+   const key=row.course_id+row.lesson
+   dirty.current.set(key,row)
+   setSync('Saving…')
+   queue.current=queue.current.then(async()=>{
+     const {error}=await client.from('lesson_progress').upsert({...row,student_id:id})
+     if(error)throw error
+     if(dirty.current.get(key)===row)dirty.current.delete(key)
+     if(!dirty.current.size)setSync('Progress saved')
+     else if(dirty.current.get(key)===undefined)setSync('Unsaved changes')
+   }).catch(()=>setSync('Unsaved changes'))
+ }
+ function save(c:Course,i:number,seconds?:number,completed?:boolean){
+   const prev=latest.current.find(r=>r.course_id===c.id&&r.lesson===i)
+   const row={course_id:c.id,lesson:i,updated_at:new Date().toISOString(),
+     position_seconds:seconds??prev?.position_seconds??0,completed:completed??prev?.completed??false}
+   latest.current=[...latest.current.filter(r=>r!==prev),row]
+   setRows(latest.current)
+   write(row)
+ }
+ function open(course:Course,index:number){
+   if(!course.videoLessons?.includes(index))save(course,index)
+   setSelected({course,index})
+   history.replaceState(null,'','/learn?course='+course.id+'&lesson='+index)
+   window.scrollTo(0,0)
+ }
+ async function enroll(event:FormEvent<HTMLFormElement>){
+   event.preventDefault()
+   const form=event.currentTarget
+   const values=new FormData(form)
+   setPending(true);setNotice('')
+   try{
+     const {data,error}=await client.rpc('enroll_student',{student_email:values.get('email'),course:values.get('course')})
+     setNotice(error?'Enrollment failed. Check admin access and try again.':data)
+     if(!error&&data==='Enrollment confirmed.')form.reset()
+   }finally{setPending(false)}
+ }
+ if(status)return <p role="status">{status}</p>
+ const visible=catalog.filter(c=>admin||access.includes(c.id))
+ const list=visible.map(course=>{
+   const records=rows.filter(r=>r.course_id===course.id)
+   return {course,...summary(records,course.topics.length),records}
+ }).sort((a,b)=>(b.recent?.updated_at||'').localeCompare(a.recent?.updated_at||''))
+ const syncLabel=<span className="save" role="status">{sync} {sync==='Unsaved changes'&&<button onClick={()=>dirty.current.forEach(row=>write(row))}>Retry</button>}</span>
+ if(selected){
+   const {course:c,index:i}=selected
+   const progress=list.find(item=>item.course.id===c.id)!
+   const record=progress.records.find(r=>r.lesson===i)
+   const note=notes[c.id][i]
+   const video=c.videoLessons?.includes(i)
+   return <>
+    <div className="learning-bar"><button onClick={()=>{setSelected(null);history.replaceState(null,'','/learn')}}>← My learning</button>{syncLabel}</div>
+    <div className="workspace">
+     <article className="panel lesson-body">
+      <div className="eyebrow">{!access.includes(c.id)?'Admin preview · ':''}Lesson {i+1} of {c.topics.length}</div>
+      <h1>{c.topics[i]}</h1>
+      {video?<Video key={c.id+i} course={c.id} lesson={i} title={c.topics[i]} start={record?.position_seconds||0}
+        save={(seconds,ended)=>save(c,i,seconds,ended||undefined)}/>:
+        <><h3>{note[0]}</h3><p>{note[1]}</p><div className="practice"><b>Try it yourself</b><p>{note[2]}</p></div></>}
+      <div className="lesson-controls">
+       <button disabled={i===0} onClick={()=>open(c,i-1)}>← Previous</button>
+       <button className="primary" onClick={()=>save(c,i,undefined,!record?.completed)}>{record?.completed?'✓ Completed · Undo':'Mark complete'}</button>
+       {i+1<c.topics.length?<button onClick={()=>open(c,i+1)}>Next →</button>:<button onClick={()=>{setSelected(null);history.replaceState(null,'','/learn')}}>Overview →</button>}
+      </div>
+     </article>
+     <aside className="panel syllabus"><h2>{c.title}</h2>
+      <Meter done={progress.finished} total={c.topics.length}/>
+      {c.topics.map((topic,n)=><button key={topic} aria-current={i===n?'step':undefined} onClick={()=>open(c,n)}>
+       <span>{progress.records.some(r=>r.lesson===n&&r.completed)?'✓':n+1}</span>
+       <span>{topic}<small>{c.videoLessons?.includes(n)?'Video':'Reading'}</small></span></button>)}
+     </aside>
+    </div>
+   </>
+ }
+ return <>
+   <div className="learning-bar"><div><div className="eyebrow">Student dashboard</div><h1>My learning</h1></div>{syncLabel}</div>
+   <div className="stats"><span><strong>{access.length}</strong> Enrolled</span><span><strong>{list.filter(x=>x.percent>0&&x.percent<100||x.percent===0&&x.recent).length}</strong> In progress</span><span><strong>{list.filter(x=>x.percent===100).length}</strong> Completed</span></div>
+   {!list.length&&<section className="panel"><h2>Your courses will appear here</h2><p>Ask the course administrator to enroll your verified account. Online checkout is currently closed.</p><a href="/#courses">Explore courses →</a></section>}
+   <div className="learning-grid">{list.map(({course:c,next,finished,percent,recent,records})=>{
+     const seconds=records.find(r=>r.lesson===next)?.position_seconds||0
+     return <section key={c.id} className="panel course-panel">
+       <div className="cover" style={{'--base':c.base,'--glow':c.glow} as CSSProperties}><strong>{c.label}</strong><img alt="" src={'/topic'+courses.indexOf(c)%3+'.svg'}/></div>
+       <div className="course-inner"><div className="eyebrow">{access.includes(c.id)?'Enrolled':'Admin preview'} · {c.level}</div>
+       <h2>{c.title}</h2><Meter done={finished} total={c.topics.length}/>
+       <p>{percent===100?'All lessons complete':c.topics[next]+(seconds?' · '+clock(seconds):'')}</p>
+       <button className="primary" onClick={()=>open(c,next)}>{percent===100?'Review course':recent?'Continue learning':'Start course'} →</button></div>
+     </section>
+   })}</div>
+   {admin&&<section className="panel enroll"><h2>Enroll a student</h2><p>Grant ongoing access to a verified account. No payment is collected.</p>
+    <form onSubmit={enroll}><label>Student email<input type="email" name="email" placeholder="student@example.com" required/></label>
+    <label>Course<select name="course">{catalog.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
+    <button className="primary" disabled={pending}>{pending?'Enrolling…':'Enroll student'}</button></form></section>}
+   <p role="status">{notice}</p>
+ </>
+}
+
+function Meter({done,total}:{done:number,total:number}){
+ const value=Math.round(done*100/total)
+ return <div className="meter"><div>{done} of {total} lessons <b>{value}%</b></div><progress aria-label="Course progress" value={done} max={total}/></div>
+}

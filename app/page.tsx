@@ -34,9 +34,9 @@ return <>
 <section className="wrap" id="faq"><h2>Frequently asked questions</h2>
 <details><summary>Do I need to know how to code?</summary><p>Start with Generative AI Foundations for a no-code introduction. For the agents course, basic Python will help.</p></details>
 <details><summary>What can I build?</summary><p>You could create a research assistant, a weekly reporting workflow or an app that answers questions about your documents. Select a course to see its project.</p></details>
-<details><summary>Can I enroll today?</summary><p>This is a homepage preview. The courses and prices are examples, and enrollment is closed.</p></details></section>
+<details><summary>Can I enroll today?</summary><p>Verified students can request access from the course administrator for Machine Learning Essentials or Chat with Your Documents. Online checkout is closed.</p></details></section>
 </main><footer><div className="wrap row">AI Career Wagon · Homepage preview<a href="#">Back to top ↑</a></div></footer>
 
 <dialog ref={modal} aria-label="Homepage preview"><form method="dialog"><button aria-label="Close">×</button></form><b>Homepage preview</b>
-{course&&<><h2>{course.title}</h2><p>{course.level} · {course.hours} hours · ₹{course.price}</p><b>Your project</b><p>{course.project}</p><b>Course outline</b><Lessons key={'lessons-'+course.id} courseId={course.id} topics={course.topics}/><small>Sample course and price · Enrollment closed</small><Checkout key={course.id} courseId={course.id}/></>}
+{course&&<><h2>{course.title}</h2><p>{course.level} · {course.hours} hours · ₹{course.price}</p><b>Your project</b><p>{course.project}</p><b>Course outline</b><Lessons key={'lessons-'+course.id} courseId={course.id} topics={course.topics}/><small>{course.videoLessons?'Admin enrollment · Online checkout closed':'Sample course · Coming soon'}</small><Checkout key={course.id} courseId={course.id}/></>}
 </dialog></>}

@@ -1,0 +1,48 @@
+.learning{min-height:100vh;background:linear-gradient(135deg,#eeeaff 0,transparent 46%),#f7f8fc;padding-bottom:60px}
+.learning header{border-bottom:1px solid #deddf0}
+.learning .logo span{font-size:34px;color:var(--accent)}
+.learning main{padding-top:36px}
+.learning h1,.learning h2,.learning h3{letter-spacing:-.035em;margin:8px 0 18px;line-height:1.14}
+.learning h1{font-size:clamp(30px,4vw,46px)}
+.learning h2{font-size:24px}
+.learning h3{font-size:22px;margin-top:34px}
+.learning p{color:#555970;line-height:1.65}
+.learning .primary{display:inline-flex;width:fit-content}
+.learning button:disabled{opacity:.45;cursor:default}
+.learning-bar,.video-meta,.lesson-controls,.stats,.stats span,.meter div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.learning-bar{margin-bottom:24px;color:var(--accent)}
+.learning-bar h1{color:#141632;margin-bottom:0}
+.eyebrow{text-transform:uppercase;color:#6440d5;font-size:12px;font-weight:700;letter-spacing:.12em}
+.stats{justify-content:flex-start;margin:0 0 30px;gap:30px;color:#565777;font-size:15px}
+.stats strong{color:#181837;font-size:24px}
+.panel{border:1px solid #e6e4f2;border-radius:20px;padding:clamp(18px,3vw,34px);background:white;box-shadow:0 10px 30px #20105c06;min-width:0}
+.learning-grid,.workspace{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.course-panel{padding:0;overflow:hidden}
+.learning .cover{aspect-ratio:auto;height:160px}
+.learning .cover strong{font-size:32px}
+.learning .cover img{height:150px;max-width:50%}
+.course-inner{padding:26px}
+.course-inner p{margin:22px 0 14px}
+.meter{font-size:14px;color:#565777}
+.meter progress{accent-color:var(--accent);height:12px;width:100%;margin-top:5px}
+.enroll{margin-top:28px}
+.enroll form{display:flex;flex-wrap:wrap;align-items:end;gap:15px}
+.enroll label{display:grid;gap:8px;flex:1 1 240px;min-width:0;font-weight:600;font-size:14px}
+.enroll input,.enroll select{background:#fafaff;border:1px solid #dcd9ec;border-radius:10px;height:46px;width:100%;min-width:0;padding:0 12px;font:16px 'Segoe UI',sans-serif}
+.workspace{grid-template-columns:minmax(0,1fr) 325px;align-items:start}
+.learning-frame{display:block;aspect-ratio:16/9;width:100%;border:none;border-radius:14px;background:#161333}
+.syllabus{padding:24px}
+.syllabus h2{font-size:21px}
+.syllabus .meter{margin-bottom:20px}
+.syllabus button{display:flex;width:100%;text-align:left;align-items:center;gap:12px;padding:14px 10px;border-radius:12px;font-size:15px}
+.syllabus button span:first-child{border-radius:100%;background:#f3f1fa;width:30px;height:30px;display:grid;place-items:center;flex-shrink:0}
+.syllabus button[aria-current]{background:#f0edff;color:#5226cc}
+.syllabus button[aria-current] span:first-child{background:var(--accent);color:white}
+.syllabus small{display:block;font-size:12px;color:#72748b;margin-top:4px}
+.lesson-body p{font-size:18px;line-height:1.72}
+.practice{padding:20px;border-radius:14px;background:#f4f2ff;margin:24px 0}
+.practice p{margin:6px 0 0;font-size:16px}
+.lesson-controls{border-top:1px solid #e8e6f4;margin-top:26px;padding-top:24px;font-size:14px}
+.video-meta,.save{font-size:14px;color:#666780;margin-top:12px}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.learning .logo{font-size:18px}.learning header{font-size:13px}.stats{gap:14px}.stats span{gap:6px}}
+@media(max-width:700px){.learning-grid{grid-template-columns:1fr}.lesson-controls .primary{order:-1;width:100%}.learning .cover{height:128px}.learning .cover img{height:120px}.learning main{padding-top:24px}.stats span{display:grid;font-size:13px}.learning header{gap:8px}.learning .logo span{display:none}}

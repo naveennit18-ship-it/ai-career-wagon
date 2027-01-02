@@ -49,5 +49,5 @@ dialog{border:0;width:min(90%,440px);padding:30px;border-radius:20px;color:inher
 
 dialog .lessons button{float:none;font-size:1rem;color:#5425c6;text-align:left;padding:5px 0;cursor:pointer}
 dialog .lessons button:hover{text-decoration:underline}
-.lessons iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#15112b;margin:12px 0}
-dialog:has(.lessons iframe){width:min(92%,780px)}
+.learning-link{color:var(--accent)}
+@media(max-width:620px){header .actions .learning-link{padding:0;font-size:13px;display:flex;align-items:center}header:has(.learning-link) .logo{font-size:16px}header:has(.learning-link) .logo svg{display:none}}
