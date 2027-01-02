@@ -8,6 +8,7 @@ export default function Media({title,value,change,lock}:{title:string,value:stri
  const [videos,setVideos]=useState<Video[]>([])
  const [message,setMessage]=useState('')
  const [percent,setPercent]=useState(0)
+ const [file,setFile]=useState<File|null>(null)
  const [phase,setPhase]=useState<'idle'|'starting'|'uploading'|'paused'>('idle')
  const upload=useRef<Upload|null>(null)
  const mounted=useRef(true)
@@ -41,7 +42,7 @@ export default function Media({title,value,change,lock}:{title:string,value:stri
        onError:()=>{setPhase('paused');setMessage('Upload interrupted. Resume or cancel and try again.')},
        onSuccess:()=>{
          if(!mounted.current)return
-         change(headers.VideoId);setPhase('idle');lock(false);upload.current=null
+         change(headers.VideoId);setPhase('idle');lock(false);upload.current=null;setFile(null)
          setMessage('Uploaded. Save your draft while Bunny processes the video, then refresh the library.')
        }
      })
@@ -52,9 +53,17 @@ export default function Media({title,value,change,lock}:{title:string,value:stri
  const state=(v:Video)=>v.status===4?'Ready':v.status===5?'Failed':'Processing'
  return <div className="media-box">
    <strong>{selected?selected.title+' · '+state(selected):value?'Attached video · '+value:'Choose a video'}</strong>
-   <label>Upload to Bunny Stream<input type="file" accept="video/*" disabled={active||!title.trim()} onChange={e=>{
-     const file=e.target.files?.[0];e.target.value='';if(file)start(file)
+   <label>Choose a video file<input type="file" accept="video/*" disabled={active} onChange={e=>{
+     const selection=e.target.files?.[0];e.target.value='';if(selection){setFile(selection);setMessage('')}
    }}/></label>
+   {file&&<div className="tools">
+     <span>{file.name} · {(file.size/1048576).toFixed(2)} MB</span>
+     {!active&&<>
+       <button className="primary" disabled={!title.trim()} onClick={()=>start(file)}>Upload to Bunny Stream</button>
+       <button onClick={()=>setFile(null)}>Clear file</button>
+       {!title.trim()&&<small>Enter a lesson title to enable upload.</small>}
+     </>}
+   </div>}
    {active&&<div className="tools"><progress value={percent} max={100}/>{percent}%
      {phase==='uploading'&&<button onClick={async()=>{await upload.current?.abort();setPhase('paused')}}>Pause</button>}
      {phase==='paused'&&<><button onClick={()=>{setPhase('uploading');upload.current?.start()}}>Resume</button>
