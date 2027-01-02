@@ -34,7 +34,7 @@ export default function Studio(){
       setItems(old=>old?.some(e=>e.id===row.id)?old.map(e=>e.id===row.id?row:e):[row,...(old||[])])
     }}/>:
     <>
-      <div className="heading"><div><b>ADMIN DASHBOARD</b><h1>Courses</h1></div><button className="primary" onClick={()=>setCurrent(blank())}>＋ New course</button></div>
+      <div className="heading"><div><b>ADMIN DASHBOARD</b><h1>Courses</h1></div><div className="tools"><a className="secondary" href="/admin/analytics">View analytics ↗</a><button className="primary" onClick={()=>setCurrent(blank())}>＋ New course</button></div></div>
       <Inbox/>
       <div className="counts">{items.filter(i=>i.listed).length} published · {items.filter(i=>!i.published).length} drafts · {items.filter(i=>i.published&&!i.listed).length} unlisted</div>
       <section className="sheet"><input className="search" placeholder="Search courses" aria-label="Search courses" value={search} onChange={e=>setSearch(e.target.value)}/>

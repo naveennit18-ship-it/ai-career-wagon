@@ -1,0 +1,27 @@
+.metrics .sheet{margin:20px 0;overflow:hidden}
+.metrics .secondary,.studio .heading a.secondary{padding:10px 16px;background:#ffffffab}
+.metrics select{width:auto;max-width:100%;padding:10px 14px}
+.metrics .tools{max-width:100%;gap:10px}
+.metrics .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.metrics .kpis .sheet{margin:0;color:#575470;font-size:15px;padding:22px}
+.metrics .kpis strong{display:block;color:#171333;font-size:clamp(24px,3vw,38px);letter-spacing:-.045em;margin:10px 0;overflow-wrap:anywhere}
+.metrics .kpis .sheet:last-child{background:linear-gradient(125deg,#4528bc,#743ded);color:#eae4ff}
+.metrics .kpis .sheet:last-child :is(strong,small){color:white}
+.metrics .report-scroll{overflow:auto;margin:14px 0}
+.metrics table{width:100%;border-collapse:collapse;font-size:14px;color:#44415d;font-variant-numeric:tabular-nums}
+.metrics th,.metrics td{padding:16px 12px;text-align:left;border-bottom:1px solid #ebeaf3;white-space:nowrap}
+.metrics th[scope=row]{color:#191731;white-space:normal;min-width:165px;max-width:270px;overflow-wrap:anywhere}
+.metrics thead{background:#f5f4fb;font-size:13px}
+.metrics tbody tr:hover{background:#fbfafe}
+.metrics progress{display:block;height:7px;width:80px;accent-color:#6841ef}
+.metrics .switcher{background:#f4f2fc;display:flex;border-radius:12px;padding:4px;flex-wrap:wrap}
+.metrics .switcher button{font-size:14px;color:#5c5976;padding:9px 12px;border-radius:9px}
+.metrics .switcher button[aria-pressed=true]{background:white;color:#512abf;box-shadow:0 2px 5px #20095310}
+.metrics .trend{height:167px;display:flex;gap:clamp(2px,0.6vw,10px);border-bottom:1px solid #d5d1ed;background:repeating-linear-gradient(to top,transparent 0,transparent 40px,#efedf7 41px)}
+.metrics .trend button{flex:1;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(to top,#eeeafa 2px,transparent 2px)}
+.metrics .trend span{width:100%;max-width:90px;background:#c0adff;border-radius:6px 6px 0 0}
+.metrics .trend button[aria-pressed=true] span{background:linear-gradient(#9465ff,#592ee4)}
+.metrics .no-trend{text-align:center;background:#faf9fe;border-radius:14px;padding:56px 12px}
+.metrics .filters{margin:18px 0}
+@media(max-width:850px){.metrics .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metrics .sheet,.metrics .kpis .sheet{padding:16px}.metrics .switcher button{font-size:13px;padding:8px}.metrics .heading{gap:10px}}
+@media(max-width:440px){.metrics header{font-size:13px}.metrics .logo{font-size:17px}.metrics .kpis .sheet{font-size:14px;padding:13px}.metrics .switcher button{padding:7px 5px;font-size:12px}}

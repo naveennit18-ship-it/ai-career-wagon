@@ -41,6 +41,15 @@ test('purchase history only queries confirmed payments for the verified account'
  assert.equal(q.get('captured_at'),'not.is.null')
  assert.equal(q.get('offset'),'20')
 })
+test('only admins can request analytics or student exports',async t=>{
+ const state=mock(t)
+ for(const mode of ['summary','list','csv']){
+  const body={action:'analytics',mode,days:30}
+  assert.equal((await admin(req('',body))).status,403)
+  assert.equal((await admin(new Request('https://example.invalid',{method:'POST',body:JSON.stringify(body)}))).status,401)
+ }
+ assert.equal(state.requests.length,0)
+})
 test('support validates submissions, limits repeated messages and denies student inbox access',async t=>{
  const state=mock(t)
  assert.equal((await admin(req('',{action:'support'}))).status,403)

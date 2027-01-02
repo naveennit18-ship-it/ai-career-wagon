@@ -1,4 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto'
+import {analytics} from './analytics'
 import {entries,identity,reply,store} from '../store'
 import {guid,validate,type Entry,type CourseDoc} from '../../catalog'
 
@@ -22,6 +23,7 @@ export async function POST(req:Request){
    if(raw.length>1500000)return reply(413,{message:'Course content is too large.'})
    const body=JSON.parse(raw)
    const {action}=body
+   if(action==='analytics')return await analytics(body)
    if(action==='support'){
      const db=store()
      if(body.id!==undefined){
