@@ -189,7 +189,7 @@ function Dashboard({id}:{id:string}){
    {admin&&<p><a className="learning-link" href="/admin">Manage courses →</a></p>}
    <div className="learning-bar"><div><div className="eyebrow">Student dashboard</div><h1>My learning</h1></div>{syncLabel}</div>
    <div className="stats"><span><strong>{admin?visible.length:access.length}</strong> {admin?'Available':'Enrolled'}</span><span><strong>{list.filter(x=>x.recent&&x.percent<100).length}</strong> In progress</span><span><strong>{list.filter(x=>x.percent===100).length}</strong> Completed</span></div>
-   {!list.length&&<section className="panel"><h2>Your courses will appear here</h2><p>Ask the course administrator to enroll your verified account. Online checkout is currently closed.</p><a href="/#courses">Explore courses →</a></section>}
+   {!list.length&&<section className="panel"><h2>Your courses will appear here</h2><p>Browse available courses or ask the administrator about enrollment.</p><a href="/#courses">Explore courses →</a></section>}
    <div className="learning-grid">{list.map(({course:c,next,finished,percent,recent,records})=>{
      const seconds=records.find(r=>r.lesson===next)?.position_seconds||0
      return <section key={c.id} className="panel course-panel">

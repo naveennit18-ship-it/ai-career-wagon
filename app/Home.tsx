@@ -1,14 +1,19 @@
 "use client"
-import {useState,useRef,type CSSProperties} from 'react'
+import {useEffect,useState,useRef,type CSSProperties} from 'react'
 import type {View as Course} from './catalog'
 import Checkout from './Checkout'
 import Lessons from './Lessons'
 import AccountMenu from './AccountMenu'
-export default function Home({courses}:{courses:Course[]}){
+export default function Home({courses,paid}:{courses:Course[],paid:string[]}){
 const [all,setAll]=useState(false)
 const [course,setCourse]=useState<Course|null>(null)
 const modal=useRef<HTMLDialogElement>(null)
 function open(c:Course){setCourse(c);modal.current?.showModal()}
+useEffect(()=>{
+ const selected=new URLSearchParams(location.search).get('buy')
+ const item=courses.find(c=>c.id===selected&&paid.includes(c.id))
+ if(item)open(item)
+},[courses,paid])
 return <>
 <header className="wrap"><a className="logo" href="#"><svg viewBox="0 0 44 42" aria-hidden="true"><path d="M1 37 18 5Q22-2 26 5L43 37H32L22 17 12 37Z" fill="#6738ef"/><path d="M22 23 24 29 30 31 24 33 22 39 20 33 14 31 20 29Z" fill="#9565ff"/></svg>AI Career Wagon</a>
 <nav><a href="#">Home</a><a href="#courses">Courses</a><a href="#how">How it works</a><a href="#faq">FAQs</a></nav>
@@ -33,9 +38,9 @@ return <>
 <section className="wrap" id="faq"><h2>Frequently asked questions</h2>
 <details><summary>Do I need to know how to code?</summary><p>Start with Generative AI Foundations for a no-code introduction. For the agents course, basic Python will help.</p></details>
 <details><summary>What can I build?</summary><p>You could create a research assistant, a weekly reporting workflow or an app that answers questions about your documents. Select a course to see its project.</p></details>
-<details><summary>Can I enroll today?</summary><p>Verified students can request access from the course administrator for published courses. Online checkout is closed.</p></details></section>
+<details><summary>Can I enroll today?</summary><p>{paid.length?'Sign in and select Buy course on eligible courses. Access opens after payment verification.':'Verified students can request access from the course administrator. Online checkout is currently closed.'}</p></details></section>
 </main><footer><div className="wrap row">AI Career Wagon · Course catalog<a href="#">Back to top ↑</a></div></footer>
 
 <dialog ref={modal} aria-label="Course details"><form method="dialog"><button aria-label="Close">×</button></form><b>Course details</b>
-{course&&<><h2>{course.title}</h2><p>{course.level} · {course.hours} hours · ₹{course.price}</p><b>Your project</b><p>{course.project}</p><b>Course outline</b><Lessons key={'lessons-'+course.id} course={course}/><small>{course.listed?'Admin enrollment · Online checkout closed':'Sample course · Coming soon'}</small>{course.listed&&Number(course.price.replaceAll(',',''))>0&&<Checkout key={course.id} courseId={course.id}/>}</>}
+{course&&<><h2>{course.title}</h2><p>{course.level} · {course.hours} hours · ₹{course.price}</p><b>Your project</b><p>{course.project}</p><b>Course outline</b><Lessons key={'lessons-'+course.id} course={course}/><small>{paid.includes(course.id)?'One-time payment · Ongoing access':course.listed?'Admin enrollment · Online checkout closed':'Sample course · Coming soon'}</small>{course.listed&&Number(course.price.replaceAll(',',''))>0&&<Checkout key={course.id} courseId={course.id} title={course.title} live={paid.includes(course.id)} price={course.price}/>}</>}
 </dialog></>}
