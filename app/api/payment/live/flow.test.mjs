@@ -36,8 +36,10 @@ function setup(t){
      return Response.json(body.p_order)
    }
    if(path==='/v1/orders/order_A/payments')return Response.json({items:state.payments})
+   if(path==='/v1/payments/pay_A'&&state.gatewayDown)return Response.json({}, {status:503})
    if(path==='/v1/payments/pay_A')return Response.json(state.payment)
    if(path.endsWith('/rpc/confirm_live_payment')){
+     if(state.enrollmentDown)return Response.json({message:'Unavailable'}, {status:503})
      assert.deepEqual(body,{p_amount:349900,p_order:'order_A',p_payment:'pay_A',p_currency:'INR'})
      state.grants++;state.order.payment_id=body.p_payment
      return Response.json('enrolled')
@@ -112,6 +114,34 @@ test('student status check recovers a verified capture without creating a second
  assert.equal(state.grants,0)
  state.payments=[state.payment]
  assert.equal((await send({action:'status',courseId:'rag'})).enrolled,true)
+ assert.equal(state.grants,1)
+ assert.equal(state.created,1)
+})
+
+test('a gateway outage during confirmation keeps access locked until the student rechecks',async t=>{
+ const state=setup(t)
+ await send(order)
+ state.payments=[state.payment]
+ state.gatewayDown=true
+ await send(callback,502)
+ await send(order,502)
+ assert.equal(state.grants,0)
+ state.gatewayDown=false
+ assert.equal((await send({action:'status',courseId:'rag'})).enrolled,true)
+ assert.equal(state.grants,1)
+ assert.equal(state.created,1)
+})
+
+test('a failed enrollment returns a retryable error and a webhook retry grants access once',async t=>{
+ const state=setup(t)
+ await send(order)
+ const event={event:'order.paid',payload:{payment:{entity:state.payment}}}
+ state.enrollmentDown=true
+ await send(event,502,null,'fixture-hook')
+ assert.equal(state.grants,0)
+ state.enrollmentDown=false
+ assert.equal((await send(event,200,null,'fixture-hook')).enrolled,true)
+ await send(callback)
  assert.equal(state.grants,1)
  assert.equal(state.created,1)
 })
