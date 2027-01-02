@@ -52,9 +52,13 @@ function downloadPDF(canvas:HTMLCanvasElement,id:string){
  add('xref\n0 6\n0000000000 65535 f \n')
  offsets.forEach(n=>add(String(n).padStart(10,'0')+' 00000 n \n'))
  add('trailer\n<< /Root 1 0 R /Size 6 >>\nstartxref\n'+xref+'\n%%EOF')
+ downloadFile(new Blob(chunks,{type:'application/pdf'}),id,'pdf')
+}
+
+function downloadFile(file:Blob,id:string,extension:'pdf'|'png'){
  const a=document.createElement('a')
- a.download='AI-Career-Wagon-'+id+'.pdf'
- a.href=URL.createObjectURL(new Blob(chunks,{type:'application/pdf'}))
+ a.download='AI-Career-Wagon-'+id+'.'+extension
+ a.href=URL.createObjectURL(file)
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
@@ -89,8 +93,17 @@ export function Certificates({awards,admin}:{awards:Certificate[],admin:boolean}
 export function DocumentView({award}:{award:Certificate}){
  const [canvas]=useState(()=>image(award))
  const [src]=useState(()=>canvas.toDataURL('image/png'))
+ const [failed,setFailed]=useState(false)
+ function downloadPNG(){
+   setFailed(false)
+   canvas.toBlob(blob=>{
+     if(blob)downloadFile(blob,award.id,'png')
+     else setFailed(true)
+   },'image/png')
+ }
  return <div className="credential"><img src={src} alt={'Certificate of completion for '+award.recipient+' · '+award.title+' · '+award.id}/>
  <button onClick={()=>downloadPDF(canvas,award.id)}>Download PDF</button>
- <a download={'AI-Career-Wagon-'+award.id+'.png'} href={src}>Download PNG</a>
+ <button onClick={downloadPNG}>Download PNG</button>
+ {failed&&<span role="alert">Could not export this image. Please try the PDF.</span>}
  <button onClick={()=>window.print()}>Print</button></div>
 }
