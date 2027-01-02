@@ -33,6 +33,7 @@ function Dashboard({id}:{id:string}){
  const queue=useRef(Promise.resolve())
  const latest=useRef<Progress[]>([])
  const dirty=useRef(new Map<string,Progress>())
+ const requested=useRef(false)
  useEffect(()=>{
    let active=true
    async function load(){
@@ -61,28 +62,39 @@ function Dashboard({id}:{id:string}){
    return ()=>{active=false}
  },[id])
 
+ const queued=useRef(0)
  function write(row:Progress){
    const key=row.course_id+row.lesson
    dirty.current.set(key,row)
+   queued.current++
    setSync('Saving…')
    queue.current=queue.current.then(async()=>{
      const {error}=await client.from('lesson_progress').upsert({...row,student_id:id})
      if(error)throw error
      if(dirty.current.get(key)===row)dirty.current.delete(key)
-     if(!dirty.current.size)setSync('Progress saved')
-     else if(dirty.current.get(key)===undefined)setSync('Unsaved changes')
-   }).catch(()=>setSync('Unsaved changes'))
+   }).catch(()=>{/* Keep failed changes in the retry map. */}).finally(()=>{
+     if(--queued.current===0)setSync(dirty.current.size?'Unsaved changes':'Progress saved')
+   })
  }
  function save(c:Course,i:number,seconds?:number,completed?:boolean){
    const prev=latest.current.find(r=>r.course_id===c.id&&r.lesson===i)
-   const row={course_id:c.id,lesson:i,updated_at:new Date().toISOString(),
+   const newest=latest.current.reduce((max,r)=>Math.max(max,Date.parse(r.updated_at)),0)
+   const row={course_id:c.id,lesson:i,updated_at:new Date(Math.max(Date.now(),newest+1)).toISOString(),
      position_seconds:seconds??prev?.position_seconds??0,completed:completed??prev?.completed??false}
    latest.current=[...latest.current.filter(r=>r!==prev),row]
    setRows(latest.current)
    write(row)
  }
- function open(course:Course,index:number){
+ // The outgoing video flushes its last position during effect cleanup.
+ // Record the incoming reading afterwards so Continue opens the right lesson.
+ useEffect(()=>{
+   if(!requested.current||!selected)return
+   requested.current=false
+   const {course,index}=selected
    if(!course.videoLessons?.includes(index))save(course,index)
+ },[selected])
+ function open(course:Course,index:number){
+   requested.current=true
    setSelected({course,index})
    history.replaceState(null,'','/learn?course='+course.id+'&lesson='+index)
    window.scrollTo(0,0)
@@ -96,7 +108,8 @@ function Dashboard({id}:{id:string}){
      const {data,error}=await client.rpc('enroll_student',{student_email:values.get('email'),course:values.get('course')})
      setNotice(error?'Enrollment failed. Check admin access and try again.':data)
      if(!error&&data==='Enrollment confirmed.')form.reset()
-   }finally{setPending(false)}
+   }catch{setNotice('Could not confirm enrollment. Please try again.')}
+   finally{setPending(false)}
  }
  if(status)return <p role="status">{status}</p>
  const visible=catalog.filter(c=>admin||access.includes(c.id))
@@ -137,7 +150,7 @@ function Dashboard({id}:{id:string}){
  }
  return <>
    <div className="learning-bar"><div><div className="eyebrow">Student dashboard</div><h1>My learning</h1></div>{syncLabel}</div>
-   <div className="stats"><span><strong>{access.length}</strong> Enrolled</span><span><strong>{list.filter(x=>x.percent>0&&x.percent<100||x.percent===0&&x.recent).length}</strong> In progress</span><span><strong>{list.filter(x=>x.percent===100).length}</strong> Completed</span></div>
+   <div className="stats"><span><strong>{admin?visible.length:access.length}</strong> {admin?'Available':'Enrolled'}</span><span><strong>{list.filter(x=>x.recent&&x.percent<100).length}</strong> In progress</span><span><strong>{list.filter(x=>x.percent===100).length}</strong> Completed</span></div>
    {!list.length&&<section className="panel"><h2>Your courses will appear here</h2><p>Ask the course administrator to enroll your verified account. Online checkout is currently closed.</p><a href="/#courses">Explore courses →</a></section>}
    <div className="learning-grid">{list.map(({course:c,next,finished,percent,recent,records})=>{
      const seconds=records.find(r=>r.lesson===next)?.position_seconds||0

@@ -75,6 +75,7 @@ export default function AccountMenu() {
       } else {
         const {error}=await client.auth.signInWithPassword({email,password})
         if(error) throw error
+        if(new URLSearchParams(location.search).get('login')==='1')location.assign('/learn')
       }
       form.reset()
     } catch(err) {
