@@ -32,7 +32,7 @@ export default function Assessment({course,index,attempt,refresh,preview}:{
           onChange={()=>setAnswers(old=>{const next=old.slice();next[i]=j;return next})}/>{o}
       </label>)}
     </fieldset>)}</>:<>
-     <p>{course.readings[index][1]}</p>
+     <p style={{whiteSpace:'pre-wrap'}}>{course.readings[index][1]}</p>
      {preview?<p>Admin preview · Only enrolled students can submit work.</p>:
       <label>Your submission<textarea key={attempt?.id||'new'} value={text} rows={8} maxLength={12000}
         placeholder="Write your answer or include a link to your project." disabled={busy||done||waiting}

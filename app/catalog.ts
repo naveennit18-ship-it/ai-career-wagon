@@ -1,5 +1,6 @@
 export type Question={prompt:string,options:string[],answer:number}
 export type Lesson={
+  module?:string,
   key:number, title:string, kind:'reading'|'video'|'quiz'|'assignment',
   questions?:Question[],passMark?:number,
   heading:string, body:string, practice:string, video:string
@@ -10,6 +11,7 @@ export type CourseDoc={
 }
 export type Entry={id:string,revision:number,listed:boolean,draft:CourseDoc,published:CourseDoc|null}
 export type View=Omit<CourseDoc,'lessons'>&{
+  modules:string[]
   kinds:Lesson['kind'][], quizzes:{passMark:number,questions:Omit<Question,'answer'>[]}[]
   id:string,listed:boolean,topics:string[],videoLessons:number[],keys:number[],readings:string[][]
 }
@@ -31,6 +33,7 @@ export function validate(c:CourseDoc,publish:boolean){
        ||!['reading','video','quiz','assignment'].includes(l.kind)||!valid(l.title,160)||!valid(l.heading,220)
        ||!valid(l.body,50000)||!valid(l.practice,5000)||!valid(l.video,36)
        ||(l.video&&!guid.test(l.video)))return 'Invalid lesson '+(i+1)+'.'
+    if(l.module!==undefined&&!valid(l.module,90))return 'Module names must be 90 characters or less.'
     keys.add(l.key)
     if(l.kind==='quiz'){
       if(!Number.isInteger(l.passMark)||l.passMark<1||l.passMark>100||!Array.isArray(l.questions)||
@@ -52,7 +55,7 @@ export function validate(c:CourseDoc,publish:boolean){
 export function view(id:string,c:CourseDoc,listed:boolean,canRead:boolean):View{
   const {title,label,level,price,hours,base,glow,project,lessons}=c
   return {id,title,label,level,price,hours,base,glow,project,listed,
-    kinds:lessons.map(l=>l.kind),
+    modules:lessons.map(l=>l.module?.trim()||''),kinds:lessons.map(l=>l.kind),
     quizzes:canRead?lessons.map(l=>l.kind==='quiz'?{passMark:l.passMark,
       questions:l.questions.map(({prompt,options})=>({prompt,options}))}:null):[],
     topics:lessons.map(l=>l.title),keys:lessons.map(l=>l.key),

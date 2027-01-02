@@ -4,6 +4,8 @@ import {client} from '../supabase'
 import type {View as Course} from '../catalog'
 import {summary,clock,type Progress} from './learning'
 import Video from './Video'
+import Reading from './Reading'
+import {Fragment} from 'react'
 import Assessment from './Assessment'
 import {Certificates} from './Certificates'
 import {assessment,type Attempt,type Certificate} from '../assessment'
@@ -164,11 +166,12 @@ function Dashboard({id}:{id:string}){
     <div className="workspace">
      <article className="panel lesson-body">
       <div className="eyebrow">{!access.includes(c.id)?'Admin preview · ':''}Lesson {i+1} of {c.topics.length}</div>
+      {c.modules[i]&&<div className="module-label">{c.modules[i]}</div>}
       <h1>{c.topics[i]}</h1>
       {retryStatus}
       {graded?<Assessment key={c.id+':'+c.keys[i]+':'+(attempt?.id||'')} course={c} index={i} attempt={attempt} refresh={refresh} preview={!access.includes(c.id)}/>:video?<Video key={c.id+i} course={c.id} lesson={c.keys[i]} title={c.topics[i]} start={record?.position_seconds||0}
         save={(seconds,ended)=>save(c,i,seconds,ended||undefined)}/>:
-        <>{note[0]&&<h3>{note[0]}</h3>}<p style={{whiteSpace:"pre-wrap"}}>{note[1]}</p>{note[2]&&<div className="practice"><b>Try it yourself</b><p>{note[2]}</p></div>}</>}
+        <>{note[0]&&<h3>{note[0]}</h3>}<Reading key={c.id+':'+c.keys[i]} body={note[1]}/>{note[2]&&<div className="practice"><b>Try it yourself</b><p>{note[2]}</p></div>}</>}
       {awards.some(a=>a.course_id===c.id)&&<p className="practice">Certificate earned · <a href="/learn#certificates">View my certificates →</a></p>}
       <div className="lesson-controls">
        <button disabled={i===0} onClick={()=>open(c,i-1)}>← Previous</button>
@@ -178,9 +181,11 @@ function Dashboard({id}:{id:string}){
      </article>
      <aside className="panel syllabus"><h2>{c.title}</h2>
       <Meter done={progress.finished} total={c.topics.length}/>
-      {c.topics.map((topic,n)=><button key={c.keys[n]} aria-current={i===n?'step':undefined} onClick={()=>open(c,n)}>
+      {c.topics.map((topic,n)=><Fragment key={c.keys[n]}>
+       {c.modules[n]&&c.modules[n]!==c.modules[n-1]&&<h3 className="module-label">{c.modules[n]}</h3>}
+       <button aria-current={i===n?'step':undefined} onClick={()=>open(c,n)}>
        <span>{progress.records.some(r=>r.lesson===n&&r.completed)?'✓':n+1}</span>
-       <span>{topic}<small>{c.kinds[n].charAt(0).toUpperCase()+c.kinds[n].slice(1)}</small></span></button>)}
+       <span>{topic}<small>{c.kinds[n].charAt(0).toUpperCase()+c.kinds[n].slice(1)}</small></span></button></Fragment>)}
      </aside>
     </div>
    </>

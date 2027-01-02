@@ -1,5 +1,5 @@
 'use client'
-import {useEffect,useState} from 'react'
+import {Fragment,useEffect,useState} from 'react'
 import {type CourseDoc,type Entry,type Lesson,validate} from '../catalog'
 import {client} from '../supabase'
 import {request} from './request'
@@ -74,7 +74,7 @@ function Editor({initial,close,saved}:{initial:Entry,close:()=>void,saved:(item:
  }
  function add(kind:Lesson['kind']){
    const key=crypto.getRandomValues(new Uint32Array(1))[0]>>>1
-   change({lessons:[...lessons,{key,title:'',kind,heading:'',body:'',practice:'',video:'',...(kind==='quiz'?{passMark:70,questions:[question()]}:{})}]})
+   change({lessons:[...lessons,{key,module:lessons.at(-1)?.module||'',title:'',kind,heading:'',body:'',practice:'',video:'',...(kind==='quiz'?{passMark:70,questions:[question()]}:{})}]})
    setIndex(lessons.length)
  }
  function move(to:number){
@@ -105,6 +105,29 @@ function Editor({initial,close,saved}:{initial:Entry,close:()=>void,saved:(item:
   </div>
   <fieldset disabled={locked} className="sheet fields">
    <legend>Course details</legend>
+   <label className="wide">Load curriculum JSON into editor
+    <input type="file" accept=".json" disabled={dirty} onChange={async e=>{
+      const file=e.target.files?.[0];e.target.value=''
+      if(!file)return
+      setBusy(true)
+      try{
+       if(file.size>1200000)throw Error('Curriculum file is too large.')
+       const data=JSON.parse(await file.text())
+       if(!item.id||data.courseId!==item.id||!Array.isArray(data.lessons)||!data.lessons.length)throw Error('Choose a file for this course.')
+       const next={...c,price:data.price,hours:data.hours,project:data.project,
+         lessons:data.lessons.map((lesson:Lesson)=>{
+           const old=lessons.find(prev=>prev.key===lesson.key)
+           if(old&&old.kind!==lesson.kind)throw Error('Existing lesson types cannot change on import.')
+           return {...lesson,video:lesson.kind==='video'?old?.video||'':''}
+         })}
+       if(lessons.some(prev=>!next.lessons.some((n:Lesson)=>n.key===prev.key)))throw Error('Import would remove existing lessons.')
+       const error=validate(next,false)
+       if(error)throw Error(error)
+       change(next);setIndex(0);setUndo(null);setMessage('Loaded for review. Attach any missing videos before publishing.')
+      }catch(err){setMessage((err as Error).message)}finally{setBusy(false)}
+    }}/>
+    <small>Save current edits first. Review the replacement lessons, project, duration and price before saving a draft. Existing video links stay attached by lesson ID.</small>
+   </label>
    <label className="wide">Course title<input maxLength={140} value={c.title} onChange={e=>change({title:e.target.value})} placeholder="What will your students learn?"/></label>
    <label>Short cover label<textarea rows={2} maxLength={32} value={c.label} onChange={e=>change({label:e.target.value})}/></label>
    <label>Level<select value={c.level} onChange={e=>change({level:e.target.value})}>{['Beginner','Intermediate','Advanced'].map(v=><option key={v}>{v}</option>)}</select></label>
@@ -115,8 +138,10 @@ function Editor({initial,close,saved}:{initial:Entry,close:()=>void,saved:(item:
   </fieldset>
   <div className="builder">
    <section className="sheet"><h2>Lessons · {lessons.length}</h2>
-    {lessons.map((lesson,i)=><button disabled={locked} className="lesson-row" key={lesson.key} aria-current={i===index} onClick={()=>setIndex(i)}>
-     <span>{i+1}</span><span>{lesson.title||'Untitled lesson'}<small>{lesson.kind}</small></span></button>)}
+    {lessons.map((lesson,i)=><Fragment key={lesson.key}>
+     {lesson.module&&lesson.module!==lessons[i-1]?.module&&<h3 className="module-label">{lesson.module}</h3>}
+     <button disabled={locked} className="lesson-row" aria-current={i===index} onClick={()=>setIndex(i)}>
+     <span>{i+1}</span><span>{lesson.title||'Untitled lesson'}<small>{lesson.kind}{lesson.kind==='video'&&!lesson.video?' · Attach video':''}</small></span></button></Fragment>)}
     <div className="tools add"><button disabled={locked} onClick={()=>add('reading')}>＋ Reading</button><button disabled={locked} onClick={()=>add('video')}>＋ Video</button>
      <button disabled={locked} onClick={()=>add('quiz')}>＋ Quiz</button>
      <button disabled={locked} onClick={()=>add('assignment')}>＋ Assignment</button></div>
@@ -130,6 +155,7 @@ function Editor({initial,close,saved}:{initial:Entry,close:()=>void,saved:(item:
         setUndo({lesson:l,index});change({lessons:lessons.filter(v=>v.key!==l.key)});setIndex(Math.max(0,index-1))
       }}>Remove</button></div></div>
     <fieldset disabled={locked} className="lesson-fields">
+     <label>Module name<input maxLength={90} value={l.module||''} onChange={e=>edit({module:e.target.value})}/></label>
      <label>Lesson title<input maxLength={160} value={l.title} onChange={e=>edit({title:e.target.value})}/></label>
      <AssessmentEditor lesson={l} edit={edit}/>
      {l.kind==='reading'&&<>

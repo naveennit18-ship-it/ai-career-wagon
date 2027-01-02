@@ -5,6 +5,13 @@ import {summary} from './learn/learning.ts'
 const lesson={key:3,kind:'reading',title:'Read',heading:'Start',practice:'Try',body:'Enrolled only',video:''}
 const video={...lesson,key:512,kind:'video',video:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',title:'Watch'}
 const c={title:'Course',label:'AI',level:'Advanced',price:'1,200',hours:1,base:'#abcdef',glow:'#abc123',project:'Build',lessons:[lesson,video]}
+test('module headings follow stable lessons and leave existing courses compatible',()=>{
+ const entry={...c,lessons:[{...lesson,module:'  Evidence  '},video]}
+ assert.equal(validate(entry,true),'')
+ assert.deepEqual(view('rag',entry,true,false).modules,['Evidence',''])
+ assert.deepEqual(view('rag',entry,true,true).modules,['Evidence',''])
+ assert.ok(validate({...c,lessons:[{...lesson,module:'x'.repeat(91)}]},false))
+})
 test('drafts allow unfinished lessons but publishing requires content',()=>{
  assert.equal(validate(c,true),'')
  const draft={...c,lessons:[{...video,video:''}]}

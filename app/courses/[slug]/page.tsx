@@ -43,7 +43,9 @@ export default async function CoursePage({params}:Props){
  <section><h2>What you’ll learn</h2><ul>{(project?.skills||c.topics).map((skill,i)=><li key={i}>{skill}</li>)}</ul>
  {project&&<><h3>Before you start</h3><p>{project.before}</p></>}</section>
  <section id="outline"><h2>Course curriculum</h2>
- <ol>{c.topics.map((topic,i)=><li key={c.keys[i]}><b>{String(i+1).padStart(2,'0')}</b><strong>{topic}</strong><small>{c.kinds[i]}</small></li>)}</ol>
+ <ol>{c.topics.map((topic,i)=><li key={c.keys[i]} style={{flexWrap:'wrap'}}>
+ {c.modules[i]&&c.modules[i]!==c.modules[i-1]&&<h3 className="module-label" style={{width:'100%'}}>{c.modules[i]}</h3>}
+ <b>{String(i+1).padStart(2,'0')}</b><strong style={{flex:1}}>{topic}</strong><small>{c.kinds[i]}</small></li>)}</ol>
  <p>Complete every lesson and any required assessments to earn a certificate from AI Career Wagon.</p></section>
  {project&&<Preview id={c.id}/>}
  <section><h2>Meet your instructor</h2><div className="mentor"><span>N</span><div><h3>Naveen</h3><small>Instructor · AI Career Wagon</small></div></div>
